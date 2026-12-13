@@ -88,6 +88,7 @@ The install also ships `hermes-agent`, a minimal runner that sends one query and
 | `hermes skin` | List, switch, and tweak display skins. |
 | `hermes console` | Open the safe Hermes command console. |
 | `hermes pairing` | Approve or revoke messaging pairing codes. |
+| `hermes users` | Manage the people who share this install (multi-user). |
 | `hermes skills` | Browse, install, publish, audit, and configure skills. |
 | `hermes bundles` | Group several skills under a single `/<name>` slash command. See [Skill Bundles](../user-guide/features/skills.md#skill-bundles). |
 | `hermes curator` | Background skill maintenance — status, run, pause, pin. See [Curator](../user-guide/features/curator.md). |
@@ -1496,6 +1497,28 @@ hermes pairing <list|approve|revoke|clear-pending>
 | `approve <platform> <code>` | Approve a pairing code. |
 | `revoke <platform> <user-id>` | Revoke a user's access. |
 | `clear-pending` | Clear pending pairing codes. |
+
+## `hermes users`
+
+```bash
+hermes users <init|list|show|add|link|unlink|role|suspend|resume|remove|sync|settings>
+```
+
+Multi-user: several people share one install, each with an isolated agent home. See [Multi-user](/docs/user-guide/features/multi-user).
+
+| Subcommand | Description |
+|------------|-------------|
+| `init <owner-id>` | Turn multi-user on; the existing agent becomes the first admin. |
+| `list` / `show <id>` | List users / show one. |
+| `add <id> [--identity platform:id] [--admin]` | Create a user with their own profile. |
+| `link` / `unlink <id> <platform:id>` | Add or remove a messaging account. |
+| `role <id> <admin\|user>` | Change a role. |
+| `suspend` / `resume <id>` | Cut off or restore access; nothing is deleted. |
+| `remove <id> [--delete-profile]` | Remove a user; the profile is kept unless `--delete-profile`. |
+| `sync [id]` | Copy shared model settings and provider keys into user profiles. |
+| `settings` | Show or change auto-provisioning, user commands and shared keys. |
+
+Use `hermes --user <id> ...` to run any command as a user's agent (like `-p`, a selector, not a login).
 
 ## `hermes skills`
 

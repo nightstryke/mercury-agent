@@ -815,7 +815,7 @@ class GatewayConfig:
             "profile_routes": [
                 {k: v for k, v in asdict(r).items() if k != "user_id" or v is not None}
                 if is_dataclass(r) and not isinstance(r, type) else r
-                for r in self.profile_routes
+                for r in getattr(self.profile_routes, "static_routes", self.profile_routes)  # not registry-derived
             ],
         }
 
@@ -889,6 +889,7 @@ class GatewayConfig:
             session_store_max_age_days = 90
 
         from gateway.profile_routing import parse_profile_routes
+        from hermes_users.routing import with_user_routes
 
         return cls(
             platforms=by_platform("platforms", PlatformConfig.from_dict, dicts_only=True),
@@ -911,7 +912,7 @@ class GatewayConfig:
             unauthorized_dm_decline_message=str(data.get("unauthorized_dm_decline_message") or "").strip(),
             streaming=StreamingConfig.from_dict(data.get("streaming", {})),
             session_store_max_age_days=session_store_max_age_days,
-            profile_routes=parse_profile_routes(data.get("profile_routes") or []),
+            profile_routes=with_user_routes(parse_profile_routes(data.get("profile_routes") or [])),
         )
 
     def _extra_choice(self, platform: Optional[Platform], key: str, choices: set, default: str) -> Optional[str]:

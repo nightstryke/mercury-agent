@@ -173,6 +173,8 @@ def policy_for_source(gateway_config: Any, source: Any) -> SlashAccessPolicy:
         extra = platform_config if isinstance(platform_config, dict) else {}
     policy = policy_for_chat_type(extra, getattr(source, "chat_type", None))
     platform = getattr(source, "platform", None)
+    from hermes_users.routing import overlay_slash_policy
+    policy = overlay_slash_policy(policy, platform)
     if policy.enabled and str(getattr(platform, "value", platform)) in _WHATSAPP_PLATFORMS:
         return replace(policy, same_principal=_whatsapp_principal_matcher(receiving_bridge_home(source)))
     return policy

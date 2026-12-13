@@ -2,6 +2,7 @@
   "title": "Management",
   "pages": [
     "../web-dashboard",
+    "../multi-user",
     "../extending-the-dashboard",
     "../api-server",
     "../subscription-proxy"

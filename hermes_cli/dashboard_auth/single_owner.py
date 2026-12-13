@@ -23,5 +23,6 @@ def multi_account_warning(names: list[str]) -> str:
     return (
         f"Dashboard sign-in through {', '.join(names)} can admit more than one account. Hermes has "
         "one owner: everyone who signs in acts as you, with the same chats, memory, agent and "
-        "terminal. Give each person their own Hermes profile or instance. "
+        "terminal. Give each person their own Hermes profile or instance (`hermes users add`, then "
+        "`hermes --user <id> dashboard`). "
         f"See {DOCS_URL}")

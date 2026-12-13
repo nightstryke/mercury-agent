@@ -297,6 +297,9 @@ _CLI_FAMILIES: dict[str, tuple[_CliSurface, str]] = {
     "pairing": (
         _sub("pairing", "build_pairing_parser", "cmd_pairing"),
         "list, *approve, *revoke, *clear-pending"),
+    "users": (
+        _sub("users", "build_users_parser", "cmd_users"),
+        "list, show, *init, *add, *link, *unlink, *role, *suspend, *resume, *remove, *sync, *settings"),
     "webhook": (
         _sub("webhook", "build_webhook_parser", "cmd_webhook"),
         "list, *subscribe, *remove, test"),

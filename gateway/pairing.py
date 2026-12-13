@@ -503,6 +503,35 @@ class PairingStore:
         self._approve_user(platform, result["user_id"], result["user_name"])
         return result
 
+    def approve_code(self, platform: str, code: str) -> Optional[dict]:
+        """Approve a pairing code and add its user to the approved list (see ``_approve_code_locked``)."""
+        return self._announce_approval(platform, self._approve_code_locked(platform, code))
+
+    def approve_request(self, platform: str, request_id: str) -> Optional[dict]:
+        """Approve a pending request by its server-side request id (see ``_approve_request_locked``)."""
+        return self._announce_approval(platform, self._approve_request_locked(platform, request_id))
+
+    def _announce_approval(self, platform: str, result: Optional[dict]) -> Optional[dict]:
+        """Tell the user registry about a fresh approval, AFTER the pairing lock is released: with
+        multi-user on, a first-time sender gets their own user and profile (``hermes_users.hooks``)."""
+        if result:
+            from hermes_users.hooks import on_pairing_approved
+            on_pairing_approved(platform, result["user_id"], result.get("user_name", ""))
+        return result
+
+    def approve_user(self, platform: str, user_id: str, user_name: str = "") -> None:
+        """Approve an account directly, without a pairing code: the operator-side path (``users add``).
+        Clears any pending request the account already has, like a code approval does."""
+        with self._locked():
+            normalized = _normalize_user_id(platform, user_id)
+            pending_path = self._pending_path(platform)
+            pending = self._load_json(pending_path)
+            kept = {k: v for k, v in pending.items()
+                    if not (isinstance(v, dict) and v.get("user_id") == normalized)}
+            if len(kept) != len(pending):
+                self._save_json(pending_path, kept)
+            self._approve_user(platform, normalized, user_name)
+
     def generate_code(self, platform: str, user_id: str, user_name: str = "") -> Optional[str]:
         """Generate a pairing code for a new user.
 
@@ -528,7 +557,7 @@ class PairingStore:
             self._record_rate_limit(platform, user_id)
             return code
 
-    def approve_code(self, platform: str, code: str) -> Optional[dict]:
+    def _approve_code_locked(self, platform: str, code: str) -> Optional[dict]:
         """Approve a pairing code and add its user to the approved list.
 
         Returns ``{user_id, user_name}``, or ``None`` if the code is invalid/expired OR the
@@ -566,7 +595,7 @@ class PairingStore:
         value = str(value or "").strip()
         return len(value) == 16 and all(c in "0123456789abcdefABCDEF" for c in value)
 
-    def approve_request(self, platform: str, request_id: str) -> Optional[dict]:
+    def _approve_request_locked(self, platform: str, request_id: str) -> Optional[dict]:
         """Approve a pending request by its server-side request id (admin surfaces that
         must never reveal the DM'd code). Returns ``{user_id, user_name}`` or ``None``.
 
