@@ -32,7 +32,7 @@ class UserError(ValueError):
 
 
 def _profile_cmds():
-    import hermes_cli.profiles as profiles
+    from hermes_cli import profiles
     return profiles
 
 
@@ -70,6 +70,7 @@ class UserService:
 
     def __init__(self, registry: Optional[UserRegistry] = None):
         self.registry = registry or UserRegistry()
+        self.warnings: list[str] = []  # post-create steps of the last add_user that failed softly
 
     # ----- reading -----
 
@@ -139,10 +140,13 @@ class UserService:
             if profiles.profile_exists(profile):
                 raise UserError(f"a profile named '{profile}' already exists; "
                                 f"pick another id or adopt it with --adopt-profile {profile}")
-            profiles.create_profile(profile, clone_from=clone_from, clone_config=True, no_alias=True,
-                                    description=f"Mercury user {display_name or user_id}")
+            from hermes_cli.profile_provision import ProfileCreateRequest, provision_profile
+            provisioned = provision_profile(ProfileCreateRequest(
+                name=profile, clone_from=clone_from, clone_config=True, alias=False,
+                description=f"Mercury user {display_name or user_id}"))
             created = True
-            self._scrub_personal_state(profiles.get_profile_dir(profile))
+            self.warnings = list(provisioned.warnings)
+            self._scrub_personal_state(provisioned.path)
         user = User(id=user_id, display_name=display_name or user_id, role=role, status=STATUS_ACTIVE,
                     profile=profile, identities=identities, created_at=time.time())
         try:

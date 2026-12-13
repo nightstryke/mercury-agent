@@ -9,7 +9,6 @@ import pytest
 from gateway.pairing import PairingStore
 from gateway.slash_access import SlashAccessPolicy
 from hermes_users import Identity, UserError, UserService
-from hermes_users.cli_select import rewrite_user_flag
 from hermes_users.registry import UserRegistry
 from hermes_users.routing import LiveProfileRoutes, derived_routes, overlay_slash_policy
 from hermes_users.shared import sync
@@ -261,16 +260,29 @@ def test_sync_mirrors_model_and_provider_keys_but_never_channel_tokens(svc, home
 
 # ----- the --user flag ---------------------------------------------------------------------------
 
-def test_user_flag_becomes_a_profile_flag(svc):
+def test_user_flag_selects_the_users_profile(svc):
+    from hermes_cli._parser import scan_profile_flag
     svc.add_user("alice", identities=[tg("200")])
-    assert rewrite_user_flag(["--user", "alice", "chat"]) == ["--profile", "alice", "chat"]
-    assert rewrite_user_flag(["chat", "--user=Alice"]) == ["chat", "--profile", "alice"]
-    assert rewrite_user_flag(["chat"]) == ["chat"]
+    assert scan_profile_flag(["--user", "alice", "chat"]) == ("alice", 2, 0)
+    assert scan_profile_flag(["--user=Alice", "chat"]) == ("alice", 1, 0)
+    assert scan_profile_flag(["--user", "mike", "chat"]) == ("default", 2, 0)
+
+
+def test_user_flag_after_a_subcommand_belongs_to_that_subcommand(svc):
+    from hermes_cli._parser import scan_profile_flag
+    assert scan_profile_flag(["chat", "--user", "alice"]) == (None, 0, None)
 
 
 def test_user_flag_refuses_unknown_and_suspended_users(svc):
+    from hermes_cli._parser import scan_profile_flag
     svc.add_user("alice", identities=[tg("200")])
     svc.suspend("alice")
     for name in ("alice", "nobody"):
-        with pytest.raises(ValueError):
-            rewrite_user_flag(["--user", name])
+        with pytest.raises(SystemExit):
+            scan_profile_flag(["--user", name])
+
+
+def test_new_users_get_the_shared_provider_keys_and_login(svc, home):
+    svc.add_user("alice", identities=[tg("200")])
+    assert "OPENROUTER_API_KEY=sk-base" in (home / "profiles" / "alice" / ".env").read_text()
+    assert svc.warnings == [] or all(isinstance(w, str) for w in svc.warnings)

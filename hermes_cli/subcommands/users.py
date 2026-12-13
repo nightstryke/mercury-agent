@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
-from typing import Callable
+
+def cmd_users(args) -> None:
+    from hermes_cli.users_cmd import users_command
+    users_command(args)
 
 
-def build_users_parser(subparsers, *, cmd_users: Callable) -> None:
+def build_users_parser(subparsers) -> None:
     """Attach the ``users`` subcommand to ``subparsers``."""
     users_parser = subparsers.add_parser(
         "users", help="Manage the people who share this install (one isolated agent home each)",

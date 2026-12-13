@@ -10,6 +10,7 @@ messaging-channel keys are never copied (a copied bot token makes two gateways f
 from __future__ import annotations
 
 import copy
+import logging
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -18,6 +19,8 @@ from typing import Optional
 from hermes_constants import get_default_hermes_root
 from hermes_users.registry import Snapshot, UserRegistry
 from hermes_users.service import OWNER_PROFILE
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -93,6 +96,7 @@ def sync(snapshot: Optional[Snapshot] = None, *, only: Optional[str] = None) -> 
             report.config_keys = _sync_config(base_home, user_home, snap.settings.shared_config_keys)
             report.env_keys = _sync_env(base_env, user_home)
         except Exception as exc:  # one broken profile must not stop the rest
+            logger.exception("users sync: profile %s failed", user.profile)
             report.error = f"{type(exc).__name__}: {exc}"
         reports.append(report)
     return reports

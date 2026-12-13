@@ -30,7 +30,7 @@ class Identity:
         object.__setattr__(self, "user_id", user_id)
 
     @classmethod
-    def parse(cls, text: str) -> "Identity":
+    def parse(cls, text: str) -> Identity:
         """``platform:user_id`` (the user id may itself contain colons)."""
         platform, sep, user_id = str(text or "").partition(":")
         if not sep:
@@ -75,7 +75,7 @@ class User:
         }
 
     @classmethod
-    def from_dict(cls, user_id: str, raw: Mapping[str, Any]) -> "User":
+    def from_dict(cls, user_id: str, raw: Mapping[str, Any]) -> User:
         identities = tuple(
             Identity(str(i.get("platform", "")), str(i.get("user_id", "")))
             for i in raw.get("identities") or () if isinstance(i, Mapping)

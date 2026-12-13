@@ -154,5 +154,13 @@ def active_snapshot() -> Snapshot:
     return UserRegistry().snapshot()
 
 
-__all__ = ["DEFAULT_SHARED_CONFIG_KEYS", "DEFAULT_USER_COMMANDS", "Settings", "Snapshot", "UserRegistry",
-           "active_snapshot", "registry_path", "STATUS_ACTIVE"]
+__all__ = [
+    "DEFAULT_SHARED_CONFIG_KEYS",
+    "DEFAULT_USER_COMMANDS",
+    "STATUS_ACTIVE",
+    "Settings",
+    "Snapshot",
+    "UserRegistry",
+    "active_snapshot",
+    "registry_path",
+]

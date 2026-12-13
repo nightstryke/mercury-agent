@@ -396,7 +396,10 @@ def build_top_level_parser():
     # metavar keeps the usage line to ``hermes [...] <command>`` instead of the brace list of
     # every subcommand name; ``hermes --help`` still lists each command with its help row.
     subparsers = parser.add_subparsers(dest="command", help="Command to run", metavar="<command>")
-    return parser, subparsers, _build_chat_parser(subparsers)
+    chat_parser = _build_chat_parser(subparsers)
+    from hermes_cli.subcommands.users import build_users_parser
+    build_users_parser(subparsers)  # self-contained: it forwards to hermes_cli.users_cmd lazily
+    return parser, subparsers, chat_parser
 
 
 def _inside_mcp_add_args(argv: list, index: int) -> bool:
@@ -437,6 +440,19 @@ def _looks_like_option_value(value: str) -> bool:
     return value.startswith("-") or ":" in value
 
 
+def _user_flag_profile(argv: list, i: int) -> tuple:
+    """``--user NAME`` / ``--user=NAME`` -> (that user's profile, tokens consumed, index); exits 2 when
+    the user is unknown or suspended. Selects, never authenticates (``hermes_users.cli_select``)."""
+    from hermes_users.cli_select import profile_for_user
+    inline = argv[i].startswith("--user=")
+    if not inline and i + 1 >= len(argv):
+        sys.exit("Error: --user needs a user id")
+    try:
+        return profile_for_user(argv[i].partition("=")[2] if inline else argv[i + 1]), 1 if inline else 2, i
+    except ValueError as exc:
+        sys.exit(f"Error: {exc}")
+
+
 def scan_profile_flag(argv: list) -> tuple:
     """Find -p/--profile/--profile= in argv -> (name, tokens_consumed, index).
 
@@ -470,6 +486,8 @@ def scan_profile_flag(argv: list) -> tuple:
             break
         if arg.startswith("--profile="):
             return arg.split("=", 1)[1].strip().casefold(), 1, i
+        if not saw_subcommand and (arg == "--user" or arg.startswith("--user=")):
+            return _user_flag_profile(argv, i)
         takes_value = "=" not in arg and i + 1 < len(argv) and (
             arg in value_flags
             or (arg in optional_value_flags and not argv[i + 1].startswith("-"))

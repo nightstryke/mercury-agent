@@ -68,6 +68,8 @@ def _add(service, args):
         args.user_id, display_name=args.name, role=ROLE_ADMIN if args.admin else ROLE_USER,
         identities=_identities(args.identity), clone_from=args.clone_from, adopt_profile=args.adopt_profile)
     print(f"\n  Created user {user.id} (profile '{user.profile}').")
+    for warning in service.warnings:
+        print(f"  Warning: {warning}")
     if user.identities:
         print("  Their messages are now routed to their own agent; a running gateway picks this up on its own.")
     else:
