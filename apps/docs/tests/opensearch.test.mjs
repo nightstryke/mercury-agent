@@ -7,7 +7,7 @@ test('the English descriptor points at the English search page and itself', () =
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
   assert.ok(xml.includes('xmlns="http://a9.com/-/spec/opensearch/1.1/"'));
   assert.ok(xml.includes('xmlns:moz="http://www.mozilla.org/2006/browser/search/"'));
-  assert.ok(xml.includes('<ShortName>Hermes Agent</ShortName>'));
+  assert.ok(xml.includes('<ShortName>Mercury Agent</ShortName>'));
   assert.ok(xml.includes('<InputEncoding>UTF-8</InputEncoding>'));
   assert.ok(xml.includes(
     '<Url type="text/html" method="get" template="https://hermesagent.com/docs/search?q={searchTerms}"/>',

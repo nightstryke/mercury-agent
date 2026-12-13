@@ -15,7 +15,7 @@ from terminal_backends.hosted_scope import hosted_scope
 from terminal_backends.workspace_paths import _resolve_base_dir, _resolve_path_for_task, _terminal_env_type_for_task
 from terminal_backends.workspace_paths import _expand_tilde
 from gateway.platforms.base import _path_under_denied_prefix
-from hermes_constants import get_hermes_home
+from mercury_constants import get_mercury_home
 from agent import file_safety
 from tools.connectors.gateway.errors import ToolGatewayError
 
@@ -52,7 +52,7 @@ class Location:
 
 def _docker_location(path: Path, task: str, writing: bool) -> Location:
 
-    mounts = docker_media_mounts(path, get_session_env("HERMES_SESSION_KEY", ""), "", "", task)
+    mounts = docker_media_mounts(path, get_session_env("MERCURY_SESSION_KEY", ""), "", "", task)
     matches = [(host, guest) for host, guest in mounts if path.is_relative_to(guest)]
     if not matches:
         raise ToolGatewayError("Choose a mounted Docker path.", code="FILE_NOT_ALLOWED")
@@ -96,7 +96,7 @@ def location(raw: str, task: str, *, writing: bool) -> Location:
 
 def require_target(folder: Location, *, directory: bool) -> None:
     path = folder.host
-    home = get_hermes_home().resolve()
+    home = get_mercury_home().resolve()
     workspace = folder.workspace
     sandbox = (workspace is not None and workspace.parent.parent == home / "sandboxes" / "docker"
                and workspace.name == "workspace" and path.is_relative_to(workspace))

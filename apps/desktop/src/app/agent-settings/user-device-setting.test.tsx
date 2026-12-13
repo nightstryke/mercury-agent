@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { userDeviceAgentKey } from '@hermes/shared'
+import { userDeviceAgentKey } from '@mercury/shared'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -44,7 +44,7 @@ describe('Remote execution for an SSH alias', () => {
     setMode.mockClear()
     $fleetRoster.set({ agents: [], sources: [] } as never)
     $userDevice.set({ agents: {}, descriptor })
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+    ;(window as unknown as { mercuryDesktop: unknown }).mercuryDesktop = {
       userDevice: { onChanged: () => () => undefined, setMode, state: async () => $userDevice.get() }
     }
   })
@@ -54,7 +54,7 @@ describe('Remote execution for an SSH alias', () => {
     $connectionsRegistry.set(null)
     $fleetRoster.set(null)
     $userDevice.set(null)
-    delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+    delete (window as unknown as { mercuryDesktop?: unknown }).mercuryDesktop
   })
 
   it("saves Off under the profile the connection's route serves, not the Desktop name", async () => {

@@ -1,7 +1,7 @@
 import { PassThrough } from 'stream'
 
-import { renderSync } from '@hermes/ink'
-import type { ImageRenderResult } from '@hermes/shared/gateway-events'
+import { renderSync } from '@mercury/ink'
+import type { ImageRenderResult } from '@mercury/shared/gateway-events'
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

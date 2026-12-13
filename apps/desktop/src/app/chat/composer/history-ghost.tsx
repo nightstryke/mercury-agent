@@ -1,6 +1,6 @@
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-import type { HermesGateway } from '@/hermes'
+import type { MercuryGateway } from '@/mercury'
 import { chatMessageText } from '@/lib/chat-messages'
 import { deriveUserHistory } from '@/store/composer-input-history'
 
@@ -76,7 +76,7 @@ export function useHistorySuggestion({
   profile,
   sessionId
 }: {
-  gateway: HermesGateway | null | undefined
+  gateway: MercuryGateway | null | undefined
   profile: null | string | undefined
   sessionId: null | string | undefined
 }) {

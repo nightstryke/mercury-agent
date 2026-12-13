@@ -7,13 +7,13 @@ import type {
   CronJobCreatePayload,
   CronJobUpdates
 } from '@/types/cron'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/mercury'
 
 import {
   capabilityScoped,
   connectionScoped,
   getApiRequestConnection,
-  hermesApi,
+  mercuryApi,
   profileScoped,
   STARTUP_REQUEST_TIMEOUT_MS
 } from './client'
@@ -43,7 +43,7 @@ function ownerQuery(owner: CronOwnerScope | undefined, joiner: '?' | '&' = '?'):
 // synchronous long-operation endpoint rather than weakening all API timeouts.
 const CRON_TRIGGER_REQUEST_TIMEOUT_MS = 24 * 60 * 60 * 1000
 
-// Cron jobs are stored per-profile (<HERMES_HOME>/cron/jobs.json), and the
+// Cron jobs are stored per-profile (<MERCURY_HOME>/cron/jobs.json), and the
 // backend's list endpoint defaults to 'all'. Pass a concrete profile key to
 // list just that profile's jobs, or 'all' for the unified cross-profile view.
 // Omitting the arg keeps the legacy 'all' default for non-profile callers.
@@ -51,7 +51,7 @@ const CRON_TRIGGER_REQUEST_TIMEOUT_MS = 24 * 60 * 60 * 1000
 export function getCronJobs(profile?: string): Promise<CronJob[]> {
   const suffix = profile ? `?profile=${encodeURIComponent(profile)}` : ''
 
-  return hermesApi<CronJob[]>({
+  return mercuryApi<CronJob[]>({
     ...profileScoped(),
     ...connectionScoped(),
     path: `/api/cron/jobs${suffix}`,
@@ -60,7 +60,7 @@ export function getCronJobs(profile?: string): Promise<CronJob[]> {
 }
 
 export function getCronJob(jobId: string): Promise<CronJob> {
-  return hermesApi<CronJob>({
+  return mercuryApi<CronJob>({
     ...profileScoped(),
     ...connectionScoped(),
     path: `/api/cron/jobs/${encodeURIComponent(jobId)}`
@@ -78,7 +78,7 @@ export async function getCronJobRuns(jobId: string, limit = 20, scope?: CronOwne
   // resolve to a legacy per-profile remote override, so its runs stay untagged.
   const owner = scope?.connectionId?.trim() || getApiRequestConnection()
 
-  const { runs } = await hermesApi<{ runs: CronRunRow[] }>({
+  const { runs } = await mercuryApi<{ runs: CronRunRow[] }>({
     ...cronScoped(scope),
     path: `/api/cron/jobs/${encodeURIComponent(jobId)}/runs?limit=${limit}${ownerQuery(scope, '&')}`
   })
@@ -99,7 +99,7 @@ export async function getCronJobRuns(jobId: string, limit = 20, scope?: CronOwne
 // gateways). Both the manual cron editor and the blueprint dialog use this so
 // they never offer a platform that isn't connected. Mirrors the dashboard.
 export async function getCronDeliveryTargets(): Promise<CronDeliveryTarget[]> {
-  const { targets } = await hermesApi<{ targets: CronDeliveryTarget[] }>({
+  const { targets } = await mercuryApi<{ targets: CronDeliveryTarget[] }>({
     ...profileScoped(),
     ...connectionScoped(),
     path: '/api/cron/delivery-targets'
@@ -110,7 +110,7 @@ export async function getCronDeliveryTargets(): Promise<CronDeliveryTarget[]> {
 
 /** The same targets for one routine owner: its own profile's gateways, on its machine. */
 export async function getOwnerCronDeliveryTargets(scope: CronOwnerScope): Promise<CronDeliveryTarget[]> {
-  const { targets } = await hermesApi<{ targets: CronDeliveryTarget[] }>({
+  const { targets } = await mercuryApi<{ targets: CronDeliveryTarget[] }>({
     ...cronScoped(scope),
     path: `/api/cron/delivery-targets${ownerQuery(scope)}`
   })
@@ -119,7 +119,7 @@ export async function getOwnerCronDeliveryTargets(scope: CronOwnerScope): Promis
 }
 
 export function createCronJob(body: CronJobCreatePayload, scope?: CronOwnerScope): Promise<CronJob> {
-  return hermesApi<CronJob>({
+  return mercuryApi<CronJob>({
     ...cronScoped(scope),
     path: `/api/cron/jobs${ownerQuery(scope)}`,
     method: 'POST',
@@ -128,7 +128,7 @@ export function createCronJob(body: CronJobCreatePayload, scope?: CronOwnerScope
 }
 
 export function updateCronJob(jobId: string, updates: CronJobUpdates, scope?: CronOwnerScope): Promise<CronJob> {
-  return hermesApi<CronJob>({
+  return mercuryApi<CronJob>({
     ...cronScoped(scope),
     path: `/api/cron/jobs/${encodeURIComponent(jobId)}${ownerQuery(scope)}`,
     method: 'PUT',
@@ -137,7 +137,7 @@ export function updateCronJob(jobId: string, updates: CronJobUpdates, scope?: Cr
 }
 
 export function pauseCronJob(jobId: string, scope?: CronOwnerScope): Promise<CronJob> {
-  return hermesApi<CronJob>({
+  return mercuryApi<CronJob>({
     ...cronScoped(scope),
     path: `/api/cron/jobs/${encodeURIComponent(jobId)}/pause${ownerQuery(scope)}`,
     method: 'POST'
@@ -145,7 +145,7 @@ export function pauseCronJob(jobId: string, scope?: CronOwnerScope): Promise<Cro
 }
 
 export function resumeCronJob(jobId: string, scope?: CronOwnerScope): Promise<CronJob> {
-  return hermesApi<CronJob>({
+  return mercuryApi<CronJob>({
     ...cronScoped(scope),
     path: `/api/cron/jobs/${encodeURIComponent(jobId)}/resume${ownerQuery(scope)}`,
     method: 'POST'
@@ -153,7 +153,7 @@ export function resumeCronJob(jobId: string, scope?: CronOwnerScope): Promise<Cr
 }
 
 export function triggerCronJob(jobId: string, scope?: CronOwnerScope): Promise<CronJob> {
-  return hermesApi<CronJob>({
+  return mercuryApi<CronJob>({
     ...cronScoped(scope),
     path: `/api/cron/jobs/${encodeURIComponent(jobId)}/trigger${ownerQuery(scope)}`,
     method: 'POST',
@@ -164,7 +164,7 @@ export function triggerCronJob(jobId: string, scope?: CronOwnerScope): Promise<C
 // Asks the job's live run to stop; the run books a 'cancelled' attempt at its next cancel
 // check (a second or two), so callers poll the job list for the ledger to settle.
 export function cancelCronJobRun(jobId: string, scope?: CronOwnerScope): Promise<CronCancelResult> {
-  return hermesApi<CronCancelResult>({
+  return mercuryApi<CronCancelResult>({
     ...cronScoped(scope),
     path: `/api/cron/jobs/${encodeURIComponent(jobId)}/cancel${ownerQuery(scope)}`,
     method: 'POST'
@@ -172,7 +172,7 @@ export function cancelCronJobRun(jobId: string, scope?: CronOwnerScope): Promise
 }
 
 export function deleteCronJob(jobId: string, scope?: CronOwnerScope): Promise<{ ok: boolean }> {
-  return hermesApi<{ ok: boolean }>({
+  return mercuryApi<{ ok: boolean }>({
     ...cronScoped(scope),
     path: `/api/cron/jobs/${encodeURIComponent(jobId)}${ownerQuery(scope)}`,
     method: 'DELETE'
@@ -193,7 +193,7 @@ export function getAutomationBlueprints(
   profile: string,
   connectionId?: null | string
 ): Promise<{ blueprints: AutomationBlueprint[] }> {
-  return hermesApi<{ blueprints: AutomationBlueprint[] }>({
+  return mercuryApi<{ blueprints: AutomationBlueprint[] }>({
     ...(connectionId ? capabilityScoped({ connectionId, profile }) : { ...profileScoped(), ...connectionScoped() }),
     path: `/api/cron/blueprints?profile=${encodeURIComponent(profile)}`,
     timeoutMs: STARTUP_REQUEST_TIMEOUT_MS
@@ -205,7 +205,7 @@ export function instantiateAutomationBlueprint(
   profile: string,
   connectionId?: null | string
 ): Promise<CronJob> {
-  return hermesApi<CronJob>({
+  return mercuryApi<CronJob>({
     ...(connectionId ? capabilityScoped({ connectionId, profile }) : { ...profileScoped(), ...connectionScoped() }),
     path: `/api/cron/blueprints/instantiate?profile=${encodeURIComponent(profile)}`,
     method: 'POST',

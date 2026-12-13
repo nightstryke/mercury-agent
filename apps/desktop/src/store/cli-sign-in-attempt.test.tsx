@@ -15,7 +15,7 @@ import {
   startProviderOAuth
 } from '@/store/onboarding'
 import { makeOAuthProvider } from '@/test/oauth-provider'
-import type { CliLoginAccount } from '@/types/hermes'
+import type { CliLoginAccount } from '@/types/mercury'
 
 vi.mock('@/store/confirm', () => ({ confirm: async () => true }))
 
@@ -94,7 +94,7 @@ let backend: ReturnType<typeof fakeBackend>
 
 beforeEach(() => {
   backend = fakeBackend()
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { api: backend.api } })
+  Object.defineProperty(window, 'mercuryDesktop', { configurable: true, value: { api: backend.api } })
 })
 
 afterEach(() => {

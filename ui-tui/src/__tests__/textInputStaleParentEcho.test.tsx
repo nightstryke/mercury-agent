@@ -1,6 +1,6 @@
 import { EventEmitter } from 'events'
 
-import { renderSync } from '@hermes/ink'
+import { renderSync } from '@mercury/ink'
 import React, { useEffect, useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

@@ -8,7 +8,7 @@ maintainer: walkley
 tier: community
 category: tools
 docs_url: https://github.com/walkley/walkley-data-hermes-plugin#readme
-requires_hermes: ">=0.21.6"
+requires_mercury: ">=0.21.6"
 readme: true
 platforms: []
 capabilities:

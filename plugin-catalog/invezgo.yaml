@@ -17,7 +17,7 @@ description: >-
 maintainer: Invezgo
 tier: community
 category: tools
-requires_hermes: ">=0.23.1"
+requires_mercury: ">=0.23.1"
 docs_url: https://invezgo.com
 version: "1.1.0"
 platforms: []

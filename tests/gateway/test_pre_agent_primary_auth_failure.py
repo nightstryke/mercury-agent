@@ -14,7 +14,7 @@ import pytest
 
 from gateway.session import Platform, SessionSource
 from gateway.turn_context import TurnContext
-from hermes_cli.auth import AuthError
+from mercury_cli.auth import AuthError
 from tests.gateway.test_pre_agent_fallback_notice import _RecordingAgent, _runner_with_real_runtime_resolution
 
 _FALLBACK = {"provider": "anthropic", "model": "claude-sonnet-5", "api_key": "k", "base_url": "u"}
@@ -39,8 +39,8 @@ def _run(runner, ctx, *extra):
     from gateway.run_turn_runner import TurnRunner
 
     patches = [
-        patch("hermes_cli.runtime_provider.resolve_runtime_provider", side_effect=_primary_auth_fails),
-        patch("hermes_cli.runtime_provider._get_model_config", return_value={"provider": "nous", "default": "hermes-5"}),
+        patch("mercury_cli.runtime_provider.resolve_runtime_provider", side_effect=_primary_auth_fails),
+        patch("mercury_cli.runtime_provider._get_model_config", return_value={"provider": "nous", "default": "hermes-5"}),
         patch("gateway.run._load_gateway_config",
               return_value={"fallback_providers": [{"provider": "anthropic", "model": "claude-sonnet-5"}]}),
         patch("gateway.run._resolve_gateway_model", return_value="hermes-5"),
@@ -116,16 +116,16 @@ def test_a_provider_less_override_that_fell_back_runs_the_fallback_entrys_model(
     runner, extra = _runner_with_real_runtime_resolution(), []
     if via == "channel":
         runner._serving_channel_config = lambda _source: object()
-        extra = [patch("gateway.run._get_channel_override", return_value=SimpleNamespace(model="hermes-x", provider=None))]
+        extra = [patch("gateway.run._get_channel_override", return_value=SimpleNamespace(model="mercury-x", provider=None))]
     else:
-        state = SimpleNamespace(conversation=SimpleNamespace(model_override={"model": "hermes-x"}))
+        state = SimpleNamespace(conversation=SimpleNamespace(model_override={"model": "mercury-x"}))
         runner._peek_session_state.return_value = runner._session_state.return_value = state
         for name in ("_session_model_override", "_apply_session_model_override"):
             setattr(runner, name, types.MethodType(getattr(GatewayAgentCacheMixin, name), runner))
     agent = _run(runner, _ctx(_AgentWithRoute), *extra)
     assert (agent.model, agent.provider, agent.base_url) == ("claude-sonnet-5", "anthropic", "u")
-    assert agent._pre_agent_fallback and agent._pre_agent_primary_route == {"provider": "nous", "model": "hermes-x"}
-    assert "nous/hermes-x" in agent._pending_fallback_notice
+    assert agent._pre_agent_fallback and agent._pre_agent_primary_route == {"provider": "nous", "model": "mercury-x"}
+    assert "nous/mercury-x" in agent._pending_fallback_notice
 
 
 def test_a_route_replaced_after_resolution_drops_the_primary_failure():

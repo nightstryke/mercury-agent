@@ -3,17 +3,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { MarkdownImage, MarkdownTextContent } from './markdown-text'
 
-const desktopWindow = window as unknown as { hermesDesktop?: Window['hermesDesktop'] }
-const initialHermesDesktop = desktopWindow.hermesDesktop
+const desktopWindow = window as unknown as { mercuryDesktop?: Window['mercuryDesktop'] }
+const initialMercuryDesktop = desktopWindow.mercuryDesktop
 
 afterEach(() => {
   vi.restoreAllMocks()
   cleanup()
 
-  if (initialHermesDesktop) {
-    desktopWindow.hermesDesktop = initialHermesDesktop
+  if (initialMercuryDesktop) {
+    desktopWindow.mercuryDesktop = initialMercuryDesktop
   } else {
-    delete desktopWindow.hermesDesktop
+    delete desktopWindow.mercuryDesktop
   }
 })
 
@@ -29,7 +29,7 @@ describe('MarkdownTextContent local images', () => {
     ['![chart](~/out/chart.png)', '~/out/chart.png', 'chart']
   ])('%s', async (markdown, nativePath, alt) => {
     const readFileDataUrl = vi.fn().mockResolvedValue('data:image/png;base64,AAAA')
-    desktopWindow.hermesDesktop = { readFileDataUrl } as unknown as Window['hermesDesktop']
+    desktopWindow.mercuryDesktop = { readFileDataUrl } as unknown as Window['mercuryDesktop']
 
     render(<MarkdownTextContent isRunning={false} text={markdown} />)
 
@@ -58,7 +58,7 @@ describe('MarkdownTextContent local images', () => {
     ['hand-authored #media-image remote file URL', '[pixel](#media-image:file%3A%2F%2Fattacker.example%2Fshare%2Fpixel.png)']
   ])('blocks %s from auto-reading through the file bridge', async (_label, markdown) => {
     const readFileDataUrl = vi.fn().mockResolvedValue('data:image/png;base64,AAAA')
-    desktopWindow.hermesDesktop = { readFileDataUrl } as unknown as Window['hermesDesktop']
+    desktopWindow.mercuryDesktop = { readFileDataUrl } as unknown as Window['mercuryDesktop']
 
     render(<MarkdownTextContent isRunning={false} text={markdown} />)
 
@@ -75,7 +75,7 @@ describe('MarkdownTextContent local images', () => {
     'file://attacker.example/share/pixel.png'
   ])('MarkdownImage directly mounts no img for blocked remote target %s', async src => {
     const readFileDataUrl = vi.fn().mockResolvedValue('data:image/png;base64,AAAA')
-    desktopWindow.hermesDesktop = { readFileDataUrl } as unknown as Window['hermesDesktop']
+    desktopWindow.mercuryDesktop = { readFileDataUrl } as unknown as Window['mercuryDesktop']
 
     render(<MarkdownImage alt="pixel" src={src} />)
 
@@ -87,7 +87,7 @@ describe('MarkdownTextContent local images', () => {
   it('keeps an explicit click-to-open link for UNC media attachments without auto-reading', async () => {
     const readFileDataUrl = vi.fn().mockResolvedValue('data:image/png;base64,AAAA')
     const openExternal = vi.fn().mockResolvedValue({ ok: true })
-    desktopWindow.hermesDesktop = { openExternal, readFileDataUrl } as unknown as Window['hermesDesktop']
+    desktopWindow.mercuryDesktop = { openExternal, readFileDataUrl } as unknown as Window['mercuryDesktop']
 
     render(<MarkdownTextContent isRunning={false} text="[chart](#media:%5C%5Cnas%5Cshare%5Cchart.png)" />)
 

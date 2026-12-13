@@ -1,8 +1,8 @@
-import type { SessionWorktree } from '@hermes/shared'
+import type { SessionWorktree } from '@mercury/shared'
 import { atom } from 'nanostores'
 
 import { getApiRequestConnection } from '@/api/client'
-import type { HermesBranchPullRequest } from '@/global'
+import type { MercuryBranchPullRequest } from '@/global'
 import type { GitOwnerRoute } from '@/lib/desktop-git'
 
 import { branchPrKey, ownedRepoKey, pullRequestBucket } from './pull-requests'
@@ -55,9 +55,9 @@ export function sessionGitOwner(sessionId: null | string | undefined): GitOwnerR
 /** The PR a checkout's branch has, under the repo-level key the lookups write. */
 export function sessionBranchPr(
   branch: Pick<SessionBranch, 'branch' | 'repo'>,
-  prs: Record<string, HermesBranchPullRequest>,
+  prs: Record<string, MercuryBranchPullRequest>,
   owner?: GitOwnerRoute
-): HermesBranchPullRequest | undefined {
+): MercuryBranchPullRequest | undefined {
   return branch.branch ? prs[branchPrKey(ownedRepoKey(branch.repo, owner), branch.branch)] : undefined
 }
 
@@ -73,7 +73,7 @@ export function sessionBranchPr(
  */
 export function liveSessionBranches(
   rows: readonly SessionWorktree[],
-  prs: Record<string, HermesBranchPullRequest>,
+  prs: Record<string, MercuryBranchPullRequest>,
   folder?: { branch: null | string; path: string },
   owner?: GitOwnerRoute
 ): SessionBranch[] {

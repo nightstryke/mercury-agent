@@ -138,7 +138,7 @@ export function createMacStrategy(
   return new MacStrategy({
     ...deps,
     updater,
-    // .../Hermes.app/Contents/MacOS/Hermes -> .../Hermes.app
+    // .../Mercury.app/Contents/MacOS/Mercury -> .../Mercury.app
     bundlePath: path.resolve(process.execPath, '..', '..', '..'),
     prepareInstall: () => prepareMacInstall(nativeUpdater)
   })

@@ -31,7 +31,7 @@ vi.mock('../hooks/use-host-support', () => ({
   useHostSupport: () => ({ configFile: mocks.configFile, pending: mocks.pending, realBrowserProfile: true })
 }))
 
-vi.mock('@/lib/hermes-cloud-agents', () => ({
+vi.mock('@/lib/mercury-cloud-agents', () => ({
   backup: mocks.backup,
   cloudLogin: vi.fn(),
   cloudStatus: async () => {
@@ -62,7 +62,7 @@ afterEach(() => {
   mocks.cloudStatus.mockReset()
   mocks.backup.mockReset()
   $shellChoice.set(null)
-  window.document.documentElement.removeAttribute('data-hermes-desktop-host')
+  window.document.documentElement.removeAttribute('data-mercury-desktop-host')
 })
 
 const renderPage = () =>
@@ -78,7 +78,7 @@ async function startTransfer() {
   fireEvent.click(screen.getByRole('button', { name: 'Replace Agent One' }))
 }
 
-describe('Transfer to Hermes Cloud', () => {
+describe('Transfer to Mercury Cloud', () => {
   it('Undo after a retried failed restore puts back the FIRST undo point, not the half-restored one', async () => {
     const { TransferRestoreError } = await vi.importActual<typeof AgentTransfer>('@/lib/agent-transfer')
 
@@ -125,7 +125,7 @@ describe('Transfer to Hermes Cloud', () => {
   })
 
   it('sends a signed-out Webapp to Settings ▸ Providers instead of a portal window', async () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.mercuryDesktopHost = 'browser'
     mocks.signedIn = false
 
     renderPage()

@@ -6,7 +6,7 @@ description: "Fix broken links in replies and tool calls: when the model rewrite
 maintainer: Harry-2546
 tier: community
 category: tools
-requires_hermes: ">=0.23.0"
+requires_mercury: ">=0.23.0"
 version: "0.2.0"
 readme: true
 capabilities:

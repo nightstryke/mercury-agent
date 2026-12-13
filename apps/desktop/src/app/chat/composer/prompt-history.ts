@@ -1,11 +1,11 @@
-import type { HermesGateway } from '@/hermes'
+import type { MercuryGateway } from '@/mercury'
 import type { SessionOwnerScope } from '@/store/session-request-router'
 
 import { completionOwnerKey, requestCompletion } from './hooks/completion-route'
 
 /**
  * The owner's prompt history: every prompt typed in the classic CLI, the TUI
- * or Desktop (`<profile home>/.hermes_history`, read and appended through the
+ * or Desktop (`<profile home>/.mercury_history`, read and appended through the
  * gateway's `prompt.history.*`). The composer ghost-completes from it the way
  * the CLI's history auto-suggest does.
  *
@@ -36,7 +36,7 @@ function params(profile: null | string | undefined): Record<string, unknown> {
 }
 
 export function loadPromptHistory(
-  gateway: HermesGateway,
+  gateway: MercuryGateway,
   owner: SessionOwnerScope,
   profile: null | string | undefined
 ): void {
@@ -69,7 +69,7 @@ export function promptHistoryEntries(owner: SessionOwnerScope, profile: null | s
 
 /** Record a sent prompt locally (so it completes at once) and in the shared file. */
 export function rememberPrompt(
-  gateway: HermesGateway | null,
+  gateway: MercuryGateway | null,
   owner: SessionOwnerScope,
   profile: null | string | undefined,
   text: string

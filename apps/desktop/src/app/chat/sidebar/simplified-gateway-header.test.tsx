@@ -52,7 +52,7 @@ function LocationProbe() {
 /** The header for one listed machine, as the sidebar hands it over. */
 function Header({
   connectionId = null,
-  label = 'Hermes host',
+  label = 'Mercury host',
   selected = true,
   open = true,
   agentCount = 0,
@@ -92,9 +92,9 @@ function mount(props: Mounted = {}) {
   )
 }
 
-const heading = (label = 'Hermes host') => screen.getByRole('group', { name: label })
-const statusButton = (label = 'Hermes host') => screen.getByRole('button', { name: copy.deviceActions(label) })
-const toggleLabel = (label = 'Hermes host', open = true) =>
+const heading = (label = 'Mercury host') => screen.getByRole('group', { name: label })
+const statusButton = (label = 'Mercury host') => screen.getByRole('button', { name: copy.deviceActions(label) })
+const toggleLabel = (label = 'Mercury host', open = true) =>
   open ? copy.collapseAgentsFor(label) : copy.expandAgentsFor(label)
 const popover = () => screen.queryByRole('dialog')
 
@@ -177,7 +177,7 @@ describe('the device row’s resting and folded states', () => {
                 agentCount={1}
                 machine={{
                   connectionId: 'local',
-                  label: 'Hermes host',
+                  label: 'Mercury host',
                   owner: { connectionId: 'local', profile: 'default' },
                   selected: true,
                   state: 'open',
@@ -229,7 +229,7 @@ describe('the device row’s resting and folded states', () => {
     cleanup()
     onToggle.mockReset()
     mount({ open: false })
-    const [collapsedRow, collapsedCaret] = screen.getAllByRole('button', { name: toggleLabel('Hermes host', false) })
+    const [collapsedRow, collapsedCaret] = screen.getAllByRole('button', { name: toggleLabel('Mercury host', false) })
     expect(collapsedRow!.getAttribute('aria-expanded')).toBe('false')
     expect(collapsedCaret!.getAttribute('aria-expanded')).toBe('false')
   })
@@ -244,7 +244,7 @@ describe('the device row’s resting and folded states', () => {
       expect(button.querySelector('button')).toBeNull()
     }
 
-    fireEvent.click(screen.getByRole('button', { name: `${en.profiles.newProfile}: Hermes host` }))
+    fireEvent.click(screen.getByRole('button', { name: `${en.profiles.newProfile}: Mercury host` }))
     expect(onNewAgent).toHaveBeenCalledWith({ connectionId: 'local', profile: 'default' })
     expect(onToggle).not.toHaveBeenCalled()
   })
@@ -367,7 +367,7 @@ describe('the unified device dropdown', () => {
 describe('the dropdown’s mode-appropriate contents', () => {
   beforeEach(() => {
     $connectionsRegistry.set({
-      connections: [{ id: null, kind: 'local', label: 'Hermes host', url: 'https://hermes.local' }],
+      connections: [{ id: null, kind: 'local', label: 'Mercury host', url: 'https://hermes.local' }],
       primary: 'local',
       version: 1
     } as never)
@@ -377,7 +377,7 @@ describe('the dropdown’s mode-appropriate contents', () => {
     mount()
     fireEvent.click(statusButton())
 
-    expect(screen.queryByText('hermes.local')).toBeNull()
+    expect(screen.queryByText('mercury.local')).toBeNull()
     expect(screen.getByRole('button', { name: copy.viewActivity })).toBeTruthy()
     expect(screen.getByRole('button', { name: copy.reconnectDevice })).toBeTruthy()
     expect(screen.queryByRole('button', { name: copy.openSystem })).toBeNull()
@@ -389,7 +389,7 @@ describe('the dropdown’s mode-appropriate contents', () => {
     mount()
     fireEvent.click(statusButton())
 
-    expect(screen.getByText('hermes.local')).toBeTruthy()
+    expect(screen.getByText('mercury.local')).toBeTruthy()
     expect(screen.getByRole('button', { name: copy.openSystem })).toBeTruthy()
     expect(screen.getByRole('button', { name: en.commandCenter.restartGateway })).toBeTruthy()
     expect(screen.getByRole('button', { name: copy.viewActivity })).toBeTruthy()

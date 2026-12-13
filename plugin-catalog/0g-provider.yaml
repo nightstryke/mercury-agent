@@ -6,7 +6,7 @@ description: "0G Private Computer models (GLM, DeepSeek, Kimi and more) via the 
 maintainer: dragon888code
 tier: community
 category: models
-requires_hermes: ">=0.23.3"
+requires_mercury: ">=0.23.3"
 docs_url: https://github.com/dragon888code/hermes-0g-provider#readme
 version: "0.1.0"
 platforms: []

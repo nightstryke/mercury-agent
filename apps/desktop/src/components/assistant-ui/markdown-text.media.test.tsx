@@ -19,12 +19,12 @@ describe('MarkdownTextContent remote images', () => {
     throw new Error(`unexpected path ${path}`)
   })
 
-  let originalDesktop: typeof window.hermesDesktop
+  let originalDesktop: typeof window.mercuryDesktop
 
   beforeEach(() => {
     api.mockClear()
-    originalDesktop = window.hermesDesktop
-    Object.defineProperty(window, 'hermesDesktop', {
+    originalDesktop = window.mercuryDesktop
+    Object.defineProperty(window, 'mercuryDesktop', {
       configurable: true,
       value: { api }
     })
@@ -34,7 +34,7 @@ describe('MarkdownTextContent remote images', () => {
   afterEach(() => {
     cleanup()
     $connection.set(null)
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'mercuryDesktop', {
       configurable: true,
       value: originalDesktop
     })
@@ -164,7 +164,7 @@ describe('MarkdownImage media routing', () => {
 // or play after a long pause) instead of degrading to "Open file" for good.
 describe('MarkdownImage stream-ticket renewal', () => {
   const mint = vi.fn()
-  let originalDesktop: typeof window.hermesDesktop
+  let originalDesktop: typeof window.mercuryDesktop
 
   const audioSrc = (container: HTMLElement) => container.querySelector('audio')?.getAttribute('src')
 
@@ -172,13 +172,13 @@ describe('MarkdownImage stream-ticket renewal', () => {
     let minted = 0
 
     mint.mockReset().mockImplementation(async () => `https://hermes.test/api/files/stream?ticket=t${++minted}`)
-    originalDesktop = window.hermesDesktop
-    Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { getGatewayFileStreamUrl: mint } })
+    originalDesktop = window.mercuryDesktop
+    Object.defineProperty(window, 'mercuryDesktop', { configurable: true, value: { getGatewayFileStreamUrl: mint } })
   })
 
   afterEach(() => {
     cleanup()
-    Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: originalDesktop })
+    Object.defineProperty(window, 'mercuryDesktop', { configurable: true, value: originalDesktop })
   })
 
   it('re-mints the source after a loaded element errors and resumes where it stopped', async () => {
@@ -221,13 +221,13 @@ describe('MessageTextContent MEDIA directives', () => {
 
 describe('MessageTextContent filesystem markdown images', () => {
   const api = vi.fn()
-  const originalDesktop = window.hermesDesktop
+  const originalDesktop = window.mercuryDesktop
   const SHOT_DATA_URL =
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
 
   beforeEach(() => {
     api.mockReset().mockResolvedValue({ dataUrl: SHOT_DATA_URL })
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'mercuryDesktop', {
       configurable: true,
       value: { api }
     })
@@ -237,7 +237,7 @@ describe('MessageTextContent filesystem markdown images', () => {
   afterEach(() => {
     cleanup()
     $connection.set(null)
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'mercuryDesktop', {
       configurable: true,
       value: originalDesktop
     })
@@ -245,7 +245,7 @@ describe('MessageTextContent filesystem markdown images', () => {
 
   it.each([
     ['file URL', '![Desktop capture](file:///tmp/screenshot.png)', 'Desktop capture', '/tmp/screenshot.png'],
-    ['home tilde path', '![Home capture](~/.hermes/cache/images/shot.png)', 'Home capture', '~/.hermes/cache/images/shot.png'],
+    ['home tilde path', '![Home capture](~/.mercury/cache/images/shot.png)', 'Home capture', '~/.mercury/cache/images/shot.png'],
     ['Windows backslash path', '![Win capture](C:\\Users\\demo\\shot.png)', 'Win capture', 'C:\\Users\\demo\\shot.png'],
     ['Windows forward-slash path', '![Win slash](C:/Users/demo/shot.png)', 'Win slash', 'C:/Users/demo/shot.png'],
     [

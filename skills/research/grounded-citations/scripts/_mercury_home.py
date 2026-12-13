@@ -1,0 +1,23 @@
+"""Resolve MERCURY_HOME for standalone skill scripts.
+
+Skill scripts may run outside the Mercury process (system Python, nix env,
+CI) where ``mercury_constants`` is not importable.  This module provides the
+same ``get_mercury_home()`` contract without requiring it on ``sys.path``.
+
+When ``mercury_constants`` IS available it is used directly so profile
+resolution and any future enhancements are picked up automatically.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+try:
+    from mercury_constants import get_mercury_home
+except (ModuleNotFoundError, ImportError):
+
+    def get_mercury_home() -> Path:
+        """Return the Mercury home directory (default: ``~/.mercury``)."""
+        val = os.environ.get("MERCURY_HOME", "").strip()
+        return Path(val) if val else Path.home() / ".mercury"

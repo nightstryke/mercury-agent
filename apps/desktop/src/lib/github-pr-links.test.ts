@@ -27,7 +27,7 @@ const PREVIEW = {
   merged: true,
   number: 164443,
   owner: 'NousResearch',
-  repo: 'hermes-agent',
+  repo: 'mercury-agent',
   state: 'merged',
   title: 'fix(serve): ensure profile gateway on relayed cron Run now',
   updatedAt: '2026-12-05T08:00:44Z',
@@ -50,7 +50,7 @@ describe('parseGithubPrUrl', () => {
       fragment,
       number: 164443,
       owner: 'NousResearch',
-      repo: 'hermes-agent',
+      repo: 'mercury-agent',
       subpath
     })
   })
@@ -111,7 +111,7 @@ describe('isRestatedPrLabel', () => {
 })
 
 describe('loadGithubPrPreview', () => {
-  const ref = { number: 164443, owner: 'NousResearch', repo: 'hermes-agent' }
+  const ref = { number: 164443, owner: 'NousResearch', repo: 'mercury-agent' }
   let api: Mock
 
   beforeEach(() => {
@@ -120,14 +120,14 @@ describe('loadGithubPrPreview', () => {
     setApiRequestProfile(null)
     __resetGithubPrPreviewCache()
     api = vi.fn()
-    Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { api }, writable: true })
+    Object.defineProperty(window, 'mercuryDesktop', { configurable: true, value: { api }, writable: true })
   })
 
   afterEach(() => {
     setApiRequestLocalMode(false)
     setApiRequestConnection(null)
     setApiRequestProfile(null)
-    Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: undefined, writable: true })
+    Object.defineProperty(window, 'mercuryDesktop', { configurable: true, value: undefined, writable: true })
     vi.useRealTimers()
   })
 
@@ -143,7 +143,7 @@ describe('loadGithubPrPreview', () => {
     expect(await b).toEqual({ data: PREVIEW, status: 'ready' })
     expect(await loadGithubPrPreview(ref)).toEqual({ data: PREVIEW, status: 'ready' })
     expect(api).toHaveBeenCalledTimes(1)
-    expect(api.mock.calls[0][0].path).toBe('/api/git/github-pr?number=164443&owner=NousResearch&repo=hermes-agent')
+    expect(api.mock.calls[0][0].path).toBe('/api/git/github-pr?number=164443&owner=NousResearch&repo=mercury-agent')
     expect(peekGithubPrPreview(ref)).toEqual({ data: PREVIEW, status: 'ready' })
   })
 
@@ -405,7 +405,7 @@ describe('loadGithubPrPreview', () => {
   })
 
   it('does not call anything without a bridge', async () => {
-    Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: undefined, writable: true })
+    Object.defineProperty(window, 'mercuryDesktop', { configurable: true, value: undefined, writable: true })
     expect(await loadGithubPrPreview(ref)).toEqual({ retryable: false, status: 'error' })
   })
 

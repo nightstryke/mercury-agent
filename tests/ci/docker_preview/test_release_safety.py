@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.update_channel import (
+from mercury_cli.update_channel import (
     STABLE_TAG_RE,
     is_canary_tag,
     is_commit_tag,

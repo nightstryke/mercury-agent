@@ -4,7 +4,7 @@ import {
   requestUserDeviceAgent,
   type UserDeviceAgent,
   type UserDeviceAnswer
-} from '@hermes/shared'
+} from '@mercury/shared'
 
 import type { ScopedServerRequest } from '@/store/gateway'
 import { forgetServerRequest, hasOpenServerRequest, rememberServerRequest } from '@/store/server-requests'
@@ -35,7 +35,7 @@ async function bridgeFor(request: ScopedServerRequest): Promise<Bridge | null> {
   const bridge = userDeviceBridge()
 
   if (!bridge) {
-    request.fail(DEVICE_REFUSED, 'Execution on this computer is only available in the Hermes Desktop app.')
+    request.fail(DEVICE_REFUSED, 'Execution on this computer is only available in the Mercury Desktop app.')
 
     return null
   }

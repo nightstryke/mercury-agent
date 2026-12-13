@@ -34,7 +34,7 @@ _RETIRED_COMMAND_KEYS = {"subgoal": "goal-add", "codex-runtime": "model-runtime"
 
 def display_command(key: str) -> str:
     """``/name`` for a command, or the invocation a folded permission key admits (never the key)."""
-    from hermes_cli.commands import FOLDED_PERMISSION_FORMS
+    from mercury_cli.commands import FOLDED_PERMISSION_FORMS
     return FOLDED_PERMISSION_FORMS.get(key, f"/{key}")
 
 
@@ -46,10 +46,10 @@ def invocation_keys(canonical: str, args: str) -> tuple[str, ...]:
     stay on the always-allowed /help: its handler falls back to the one-page help without
     ``help-pages``."""
     if canonical == "goal":
-        from hermes_cli.goal_command import is_subgoal_form
+        from mercury_cli.goal_command import is_subgoal_form
         return ("goal-add",) if is_subgoal_form(args) else (canonical,)
     if canonical == "model":
-        from hermes_cli.codex_runtime_switch import runtime_flag_args
+        from mercury_cli.codex_runtime_switch import runtime_flag_args
         return ("model-runtime",) if runtime_flag_args(args) is not None else (canonical,)
     if canonical == "status":
         return ("status", "status-egress")
@@ -173,7 +173,7 @@ def policy_for_source(gateway_config: Any, source: Any) -> SlashAccessPolicy:
         extra = platform_config if isinstance(platform_config, dict) else {}
     policy = policy_for_chat_type(extra, getattr(source, "chat_type", None))
     platform = getattr(source, "platform", None)
-    from hermes_users.routing import overlay_slash_policy
+    from mercury_users.routing import overlay_slash_policy
     policy = overlay_slash_policy(policy, platform)
     if policy.enabled and str(getattr(platform, "value", platform)) in _WHATSAPP_PLATFORMS:
         return replace(policy, same_principal=_whatsapp_principal_matcher(receiving_bridge_home(source)))

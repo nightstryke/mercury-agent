@@ -32,14 +32,14 @@ const fleetCheck = (_force: boolean, owner?: { connectionId: null | string }) =>
     message: null,
     source_version: '1.0.3',
     update_available: owner?.connectionId === 'homelab',
-    update_command: 'hermes update'
+    update_command: 'mercury update'
   })
 
-const checkHermesUpdate = vi.fn(fleetCheck)
+const checkMercuryUpdate = vi.fn(fleetCheck)
 
 vi.mock('@/api/system', async importOriginal => ({
   ...(await importOriginal<object>()),
-  checkHermesUpdate: (force: boolean, owner?: { connectionId: null | string }) => checkHermesUpdate(force, owner)
+  checkMercuryUpdate: (force: boolean, owner?: { connectionId: null | string }) => checkMercuryUpdate(force, owner)
 }))
 
 const list = vi.fn()
@@ -71,7 +71,7 @@ beforeEach(() => {
   // The classic page; the redesign's Manage menu is covered in its own block.
   $shellChoice.set(false)
   $machineVersions.set({})
-  checkHermesUpdate.mockImplementation(fleetCheck)
+  checkMercuryUpdate.mockImplementation(fleetCheck)
   $connection.set({
     baseUrl: 'http://homelab.lan:9119',
     connectionId: 'homelab',
@@ -89,7 +89,7 @@ beforeEach(() => {
   setLaunchMode.mockResolvedValue({ ok: true, registry: { ...registry, launchMode: 'last-used' } })
   setPrimary.mockResolvedValue({ ok: true, registry: { ...registry, primary: 'homelab' } })
   test.mockResolvedValue({ ok: true, reachable: true })
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'mercuryDesktop', {
     configurable: true,
     value: { connections: { list, remove, save, setLaunchMode, setPrimary, test } }
   })
@@ -116,8 +116,8 @@ describe('ConnectionsRegistrySection', () => {
     save.mockRejectedValueOnce(new Error('plaintext consent required'))
     const applyConnectionConfig = vi.fn()
     const select = vi.fn()
-    Object.assign(window.hermesDesktop, { applyConnectionConfig })
-    Object.assign(window.hermesDesktop.connections!, { select })
+    Object.assign(window.mercuryDesktop, { applyConnectionConfig })
+    Object.assign(window.mercuryDesktop.connections!, { select })
     render(<ConnectionsRegistrySection />)
     fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
     const values = screen.getAllByPlaceholderText('Saved — leave blank to keep')
@@ -153,7 +153,7 @@ describe('ConnectionsRegistrySection', () => {
     const pendingLogin = deferred<{ connected: boolean }>()
     const oauthLoginConnectionConfig = vi.fn().mockReturnValue(pendingLogin.promise)
 
-    Object.assign(window.hermesDesktop, {
+    Object.assign(window.mercuryDesktop, {
       applyConnectionConfig,
       saveConnectionConfig,
       probeConnectionConfig,
@@ -197,7 +197,7 @@ describe('ConnectionsRegistrySection', () => {
   it('refreshes a cached roster immediately after a successful connection test', async () => {
     _resetFleetRosterForTests()
     const getAgentRoster = vi.fn().mockResolvedValue({ agents: [], sources: [] })
-    Object.assign(window.hermesDesktop!, { getAgentRoster })
+    Object.assign(window.mercuryDesktop!, { getAgentRoster })
 
     try {
       await refreshFleetRoster()
@@ -245,13 +245,13 @@ describe('ConnectionsRegistrySection', () => {
 
   it('signs a hand-registered Cloud connection in and saves it as oauth (#89529)', async () => {
     const oauthLoginConnectionConfig = vi.fn().mockResolvedValue({ connected: true, ok: true })
-    Object.assign(window.hermesDesktop!, { oauthLoginConnectionConfig })
+    Object.assign(window.mercuryDesktop!, { oauthLoginConnectionConfig })
 
     render(<ConnectionsRegistrySection />)
 
     await screen.findByText('Homelab')
     fireEvent.click(screen.getByText('Add connection'))
-    fireEvent.click(screen.getByRole('button', { name: 'Hermes Cloud' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mercury Cloud' }))
     fireEvent.change(screen.getByPlaceholderText('Homelab'), { target: { value: 'Team cloud' } })
     fireEvent.change(screen.getByPlaceholderText('http://homelab.lan:9119'), {
       target: { value: 'https://team.hermes.cloud' }
@@ -286,7 +286,7 @@ describe('ConnectionsRegistrySection', () => {
     expect(save.mock.calls[0][0].token).toBeUndefined()
   })
 
-  it('saves a custom remote Hermes path for SSH connections', async () => {
+  it('saves a custom remote Mercury path for SSH connections', async () => {
     render(<ConnectionsRegistrySection />)
 
     await waitFor(() => expect(screen.getByText('Homelab')).toBeTruthy())
@@ -295,7 +295,7 @@ describe('ConnectionsRegistrySection', () => {
     fireEvent.change(screen.getByPlaceholderText('Homelab'), { target: { value: 'Build host' } })
     fireEvent.change(screen.getByPlaceholderText('user@host:22'), { target: { value: 'dev@build.test:2222' } })
     fireEvent.change(screen.getByPlaceholderText('auto-detect'), {
-      target: { value: '/opt/hermes/bin/hermes' }
+      target: { value: '/opt/mercury/bin/mercury' }
     })
     fireEvent.click(screen.getByText('Save connection').closest('button')!)
 
@@ -304,11 +304,11 @@ describe('ConnectionsRegistrySection', () => {
       host: 'dev@build.test:2222',
       kind: 'ssh',
       label: 'Build host',
-      remoteHermesPath: '/opt/hermes/bin/hermes'
+      remoteMercuryPath: '/opt/mercury/bin/mercury'
     })
   })
 
-  it('clears a saved remote Hermes path back to auto-detect', async () => {
+  it('clears a saved remote Mercury path back to auto-detect', async () => {
     const sshRegistry: DesktopConnectionsRegistry = {
       ...registry,
       connections: [
@@ -318,7 +318,7 @@ describe('ConnectionsRegistrySection', () => {
           id: 'build-host',
           kind: 'ssh',
           label: 'Build host',
-          remoteHermesPath: '/opt/hermes/bin/hermes',
+          remoteMercuryPath: '/opt/mercury/bin/mercury',
           tokenPreview: null,
           tokenSet: false,
           user: 'dev'
@@ -332,12 +332,12 @@ describe('ConnectionsRegistrySection', () => {
     await screen.findByText('Build host')
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
     const pathInput = screen.getByPlaceholderText('auto-detect') as HTMLInputElement
-    expect(pathInput.value).toBe('/opt/hermes/bin/hermes')
+    expect(pathInput.value).toBe('/opt/mercury/bin/mercury')
     fireEvent.change(pathInput, { target: { value: '   ' } })
     fireEvent.click(screen.getByText('Save connection').closest('button')!)
 
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
-    expect(save.mock.calls[0][0]).toMatchObject({ id: 'build-host', remoteHermesPath: '' })
+    expect(save.mock.calls[0][0]).toMatchObject({ id: 'build-host', remoteMercuryPath: '' })
   })
 
   it('disables Local on create while the managed entry exists', async () => {
@@ -519,7 +519,7 @@ describe.each([
   it('names every machine and dispatches nothing until confirmed', async () => {
     $shellChoice.set(redesign)
     const updateAll = vi.fn().mockResolvedValue({ ok: true, results: [] })
-    Object.assign(window.hermesDesktop.connections!, { updateAll })
+    Object.assign(window.mercuryDesktop.connections!, { updateAll })
     render(
       <>
         <ConnectionsRegistrySection />
@@ -553,7 +553,7 @@ describe.each([
 
   it('updates nothing, and says so, when every machine is up to date', async () => {
     $shellChoice.set(redesign)
-    checkHermesUpdate.mockImplementation(() =>
+    checkMercuryUpdate.mockImplementation(() =>
       Promise.resolve({
         behind: 0,
         can_apply: true,
@@ -562,11 +562,11 @@ describe.each([
         message: null,
         source_version: '1.0.3',
         update_available: false,
-        update_command: 'hermes update'
+        update_command: 'mercury update'
       })
     )
     const updateAll = vi.fn().mockResolvedValue({ ok: true, results: [] })
-    Object.assign(window.hermesDesktop.connections!, { updateAll })
+    Object.assign(window.mercuryDesktop.connections!, { updateAll })
     render(
       <>
         <ConnectionsRegistrySection />
@@ -591,13 +591,13 @@ describe.each([
   it('never calls the fleet up to date when a machine could not be checked', async () => {
     $shellChoice.set(redesign)
     $notifications.set([])
-    checkHermesUpdate.mockImplementation((force, owner) =>
+    checkMercuryUpdate.mockImplementation((force, owner) =>
       owner?.connectionId === 'homelab'
         ? Promise.reject(new Error('ECONNREFUSED'))
         : fleetCheck(force, owner)
     )
     const updateAll = vi.fn().mockResolvedValue({ ok: true, results: [] })
-    Object.assign(window.hermesDesktop.connections!, { updateAll })
+    Object.assign(window.mercuryDesktop.connections!, { updateAll })
     render(
       <>
         <ConnectionsRegistrySection />
@@ -626,7 +626,7 @@ describe.each([
         { connectionId: 'homelab', kind: 'remote', label: 'Homelab', ok: false, reason: 'target-changed', skipped: true }
       ]
     })
-    Object.assign(window.hermesDesktop.connections!, { updateAll })
+    Object.assign(window.mercuryDesktop.connections!, { updateAll })
     render(
       <>
         <ConnectionsRegistrySection />
@@ -654,7 +654,7 @@ describe.each([
   it.runIf(redesign)('opens on Cancel, so a stray Enter updates nothing', async () => {
     $shellChoice.set(redesign)
     const updateAll = vi.fn().mockResolvedValue({ ok: true, results: [] })
-    Object.assign(window.hermesDesktop.connections!, { updateAll })
+    Object.assign(window.mercuryDesktop.connections!, { updateAll })
     render(
       <>
         <ConnectionsRegistrySection />
@@ -713,7 +713,7 @@ describe('ConnectionsRegistrySection in the redesign', () => {
   it('files the fleet-wide update inside Advanced instead of a footer bar on the list card', async () => {
     $shellChoice.set(true)
     const updateAll = vi.fn().mockResolvedValue({ ok: true, results: [] })
-    Object.assign(window.hermesDesktop!.connections!, { updateAll })
+    Object.assign(window.mercuryDesktop!.connections!, { updateAll })
 
     const { container } = render(<ConnectionsRegistrySection />)
 
@@ -757,7 +757,7 @@ describe('saved connection status in the redesign', () => {
       .fn()
       .mockResolvedValue(roster([{ connectionId: 'local', reachable: false }], ['local', 'local']))
 
-    Object.assign(window.hermesDesktop!, { getAgentRoster })
+    Object.assign(window.mercuryDesktop!, { getAgentRoster })
 
     render(<ConnectionsRegistrySection />)
     await screen.findByText('Homelab')
@@ -785,7 +785,7 @@ describe('saved connection status in the redesign', () => {
     // The registry's primary reads in the metadata line, not as a pill beside the name.
     list.mockResolvedValue({ ...registry, primary: 'homelab' })
     const probe = deferred<ReturnType<typeof roster>>()
-    Object.assign(window.hermesDesktop!, { getAgentRoster: vi.fn(() => probe.promise) })
+    Object.assign(window.mercuryDesktop!, { getAgentRoster: vi.fn(() => probe.promise) })
 
     render(<ConnectionsRegistrySection />)
     await screen.findByText('This device')
@@ -800,7 +800,7 @@ describe('saved connection status in the redesign', () => {
 
   it('leaves a connect-on-demand source without a guessed status', async () => {
     $shellChoice.set(true)
-    Object.assign(window.hermesDesktop!, {
+    Object.assign(window.mercuryDesktop!, {
       getAgentRoster: vi
         .fn()
         .mockResolvedValue(roster([{ connectionId: 'local', reachable: false, error: 'connect-on-demand' }]))
@@ -808,7 +808,7 @@ describe('saved connection status in the redesign', () => {
 
     render(<ConnectionsRegistrySection />)
     await screen.findByText('This device')
-    await waitFor(() => expect(window.hermesDesktop!.getAgentRoster).toHaveBeenCalled())
+    await waitFor(() => expect(window.mercuryDesktop!.getAgentRoster).toHaveBeenCalled())
     expect(statusTextFor('This device')).toBeNull()
   })
 })

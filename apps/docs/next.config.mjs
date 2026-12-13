@@ -29,7 +29,7 @@ const config = withMDX({
   async headers() {
     return [{
       source: '/docs/:path*',
-      missing: [{ type: 'host', value: 'hermesagent\\.com' }],
+      missing: [{ type: 'host', value: 'mercuryagent\\.com' }],
       headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
     }, {
       source: '/docs/:path*',
@@ -52,5 +52,5 @@ const config = withMDX({
 });
 
 export default process.env.VERCEL || process.env.VC_MICROFRONTENDS_CONFIG
-  ? withMicrofrontends(config, { appName: 'hermes-docs' })
+  ? withMicrofrontends(config, { appName: 'mercury-docs' })
   : { ...config, assetPrefix: '/docs' };

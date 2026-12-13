@@ -13,16 +13,16 @@ import { SettingsOwnerContext } from './profile-scope'
 
 // The agent's Memory & Context page: the context engine is a choice among what the backend discovered.
 
-const getHermesConfigRecord = vi.fn()
-const getHermesConfigSchema = vi.fn()
-const saveHermesConfig = vi.fn()
+const getMercuryConfigRecord = vi.fn()
+const getMercuryConfigSchema = vi.fn()
+const saveMercuryConfig = vi.fn()
 
-vi.mock('@/hermes', async () => ({
+vi.mock('@/mercury', async () => ({
   ...(await vi.importActual<typeof ConfigApi>('@/api/config')),
   profileScopeKey: (scope?: unknown) => (typeof scope === 'string' && scope.trim()) || 'default',
-  getHermesConfigRecord: (profile?: string) => getHermesConfigRecord(profile),
-  getHermesConfigSchema: () => getHermesConfigSchema(),
-  saveHermesConfig: (config: unknown, profile?: string) => saveHermesConfig(config, profile),
+  getMercuryConfigRecord: (profile?: string) => getMercuryConfigRecord(profile),
+  getMercuryConfigSchema: () => getMercuryConfigSchema(),
+  saveMercuryConfig: (config: unknown, profile?: string) => saveMercuryConfig(config, profile),
   getElevenLabsVoices: async () => ({ available: false }),
   getStatus: async () => ({}),
   getTerminalBackends: async () => ({}),
@@ -55,7 +55,7 @@ beforeAll(async () => {
 }, 60_000)
 
 beforeEach(() => {
-  saveHermesConfig.mockResolvedValue({ ok: true })
+  saveMercuryConfig.mockResolvedValue({ ok: true })
 })
 
 afterEach(() => {
@@ -66,8 +66,8 @@ afterEach(() => {
 
 async function openAgentEnginePicker(schemaOptions: string[], engine: unknown = 'compressor') {
   $shellChoice.set(true)
-  getHermesConfigRecord.mockResolvedValue({ context: { engine } })
-  getHermesConfigSchema.mockResolvedValue({
+  getMercuryConfigRecord.mockResolvedValue({ context: { engine } })
+  getMercuryConfigSchema.mockResolvedValue({
     fields: {
       'context.engine': { description: 'Context management engine', options: schemaOptions, type: 'select' }
     }
@@ -104,7 +104,7 @@ it('offers an agent the context engines its backend discovered, on its Memory pa
     await vi.advanceTimersByTimeAsync(700)
 
     await vi.waitFor(() =>
-      expect(saveHermesConfig).toHaveBeenCalledWith(
+      expect(saveMercuryConfig).toHaveBeenCalledWith(
         { context: { engine: 'lcm' } },
         { connectionId: 'local', profile: 'research' }
       )

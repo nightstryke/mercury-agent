@@ -18,4 +18,4 @@ capabilities:
     - on_session_reset
   provides_middleware: []
   requires_env: []
-requires_hermes: ">=0.21.0"
+requires_mercury: ">=0.21.0"

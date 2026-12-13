@@ -6,7 +6,7 @@ description: "OpenRelay models (Kimi K3.1 Pro, DeepSeek V4.1 Flash, GLM-5.3-Flas
 maintainer: OpenRelayInc
 tier: community
 category: models
-requires_hermes: ">=0.23.5"
+requires_mercury: ">=0.23.5"
 docs_url: https://github.com/OpenRelayInc/hermes-openrelay-provider#readme
 version: "1.0.0"
 platforms: []

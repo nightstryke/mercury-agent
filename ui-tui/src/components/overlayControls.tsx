@@ -1,4 +1,4 @@
-import { Text, useInput } from '@hermes/ink'
+import { Text, useInput } from '@mercury/ink'
 
 import type { Theme } from '../theme.js'
 

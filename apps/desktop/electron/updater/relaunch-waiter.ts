@@ -24,12 +24,12 @@ export function relaunchWaiterScript(resourcesPath: string): string {
 export const RELAUNCH_WAITER_READY_FILENAME = 'ready.txt'
 
 /**
- * Shared by the app (via hermes_cli.windows_package_update_gateways) and the waiter it starts, named
+ * Shared by the app (via mercury_cli.windows_package_update_gateways) and the waiter it starts, named
  * by the quitting app's pid so two installs updating at once never share one. Not the waiter's stage
  * dir: cancelling the waiter deletes that before a failed update's restore reads the record.
  */
 export function packageGatewayPauseRecord(ownerPid: number): string {
-  return path.join(os.tmpdir(), `hermes-package-update-gateways-${ownerPid}.json`)
+  return path.join(os.tmpdir(), `mercury-package-update-gateways-${ownerPid}.json`)
 }
 export const DEFAULT_RELAUNCH_WAITER_TIMEOUT_SECONDS = 900
 export const DEFAULT_RELAUNCH_WAITER_HANDSHAKE_MS = 10_000
@@ -87,7 +87,7 @@ export interface RelaunchWaiterDeps {
 }
 
 /** Written by the waiter script itself, outside the stage dir that it deletes on exit. */
-export const RELAUNCH_WAITER_LOG_FILENAME = 'hermes-relaunch-waiter.log'
+export const RELAUNCH_WAITER_LOG_FILENAME = 'mercury-relaunch-waiter.log'
 
 function errorText(error: unknown): string {
   return error instanceof Error ? `${error.name}: ${error.message}` : String(error)
@@ -172,7 +172,7 @@ async function stageRelaunchWaiter(
   let stageDir: string
 
   try {
-    stageDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'hermes-relaunch-'))
+    stageDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'mercury-relaunch-'))
   } catch (error) {
     log(`[updates] relaunch waiter: cannot create a staging dir under ${os.tmpdir()}: ${errorText(error)}`)
 

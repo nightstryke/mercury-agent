@@ -42,7 +42,7 @@ test('identity uses the production bundled variant and exact input tokens, not i
     expect(() => bundleIdentity(bad)).toThrow('commit')
   }
   expect(() => bundleIdentity(commit, 'v1.2.3 ')).toThrow('tag')
-  const hostileEnvironment = { ...process.env, HERMES_DESKTOP_VARIANT: 'store', HERMES_BUILD_COMMIT: 'b'.repeat(40), HERMES_PAYLOAD_TAG: 'v9.9.9', _HERMES_CHANNEL_REQUEST_JSON: '{"invalid":"inherited"}' }
+  const hostileEnvironment = { ...process.env, MERCURY_DESKTOP_VARIANT: 'store', MERCURY_BUILD_COMMIT: 'b'.repeat(40), MERCURY_PAYLOAD_TAG: 'v9.9.9', _MERCURY_CHANNEL_REQUEST_JSON: '{"invalid":"inherited"}' }
   const cli = path.resolve(import.meta.dirname, '../tests/install/e2e-assets/bundle-smoke-metadata.mjs')
   expect(JSON.parse(execFileSync(process.execPath, [cli, 'identity', '--commit', commit], { env: hostileEnvironment, encoding: 'utf8' }))).toEqual(tagless)
 })
@@ -68,11 +68,11 @@ test('channel smoke binds the complete admitted request, not a commit-build iden
     expect(JSON.parse(identity.stdout)).toMatchObject({ appId: request.identity.appId,
       msixIdentity: request.identity.msixAppIdWithOrg, applicationId: request.identity.appNamePascal,
       windowsVersion: request.windowsVersion })
-    const env = { ...process.env, HERMES_DESKTOP_VARIANT: 'bundled', HERMES_BUILD_COMMIT: '',
-      HERMES_PAYLOAD_TAG: '', HERMES_PAYLOAD_VERSION: '', _HERMES_CHANNEL_REQUEST_JSON: JSON.stringify(request) }
+    const env = { ...process.env, MERCURY_DESKTOP_VARIANT: 'bundled', MERCURY_BUILD_COMMIT: '',
+      MERCURY_PAYLOAD_TAG: '', MERCURY_PAYLOAD_VERSION: '', _MERCURY_CHANNEL_REQUEST_JSON: JSON.stringify(request) }
     for (const platform of ['darwin', 'win32']) {
       const stamp = buildStampPayload({ commit, dirty: false }, env, platform,
-        { runtime: { commands: { hermes: 'bin/hermes' } } })
+        { runtime: { commands: { mercury: 'bin/mercury' } } })
       fs.writeFileSync(stampPath, JSON.stringify(stamp))
       const result = run('stamp', ['--platform', platform, '--stamp', stampPath])
       expect(result.status, result.stderr).toBe(0)
@@ -96,7 +96,7 @@ test('channel smoke binds the complete admitted request, not a commit-build iden
         }
         expect(stampAssertions(stamp, { commit, tag: null, channelRequest: request })).toEqual([])
         expect(stampAssertions(stamp, { commit, tag: null }).join(';')).toContain('channelBuild')
-        expect(stampAssertions({ ...stamp, channelBuild: { ...request, bundleEnv: { HERMES_MODEL: 'other' } } },
+        expect(stampAssertions({ ...stamp, channelBuild: { ...request, bundleEnv: { MERCURY_MODEL: 'other' } } },
           { commit, tag: null, channelRequest: request }).join(';')).toContain('channelBuild')
       }
     }
@@ -118,7 +118,7 @@ test.skipIf(process.platform === 'win32')('channel admission validates each dist
   try {
     const log = path.join(temp, 'calls'), python = path.join(temp, 'python')
     const quote = value => `'${value.replaceAll("'", "'\\''")}'`
-    fs.writeFileSync(python, `#!/bin/sh\necho x >> ${quote(log)}\nexec ${quote(process.env.HERMES_PYTHON || 'python')} "$@"\n`,
+    fs.writeFileSync(python, `#!/bin/sh\necho x >> ${quote(log)}\nexec ${quote(process.env.MERCURY_PYTHON || 'python')} "$@"\n`,
       { mode: 0o755 })
     const calls = () => fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).length : 0
     const token = randomBytes(8).toString('hex')
@@ -128,8 +128,8 @@ test.skipIf(process.platform === 'win32')('channel admission validates each dist
       identity: { token, displayName: 'Smoke Channel', appId: `com.example.preview-${token}`,
         appNamePascal: `Smoke${token}`, artifactNamePascal: `Artifact${token}`,
         msixAppIdWithOrg: `Example.Smoke${token}`, cliName: `smoke-${token}`, windowsExecutableName: `smoke-${token}` } }
-    const admit = value => channelBuildRequest({ HERMES_PYTHON: python, HERMES_DESKTOP_VARIANT: 'bundled',
-      PATH: process.env.PATH, _HERMES_CHANNEL_REQUEST_JSON: JSON.stringify(value) })
+    const admit = value => channelBuildRequest({ MERCURY_PYTHON: python, MERCURY_DESKTOP_VARIANT: 'bundled',
+      PATH: process.env.PATH, _MERCURY_CHANNEL_REQUEST_JSON: JSON.stringify(value) })
     expect(admit(request)).toEqual(request)
     expect(admit(request)).toEqual(request)
     expect(calls()).toBe(1)
@@ -175,16 +175,16 @@ test('shouldVerifyMacDmg enforces outer DMG checks on all releases/channels and 
   expect(shouldVerifyMacDmg({ tag: '', stamp: {} })).toBe(false)
 
   const commit = 'b'.repeat(40)
-  const runtime = { commands: { hermes: 'bin/hermes' } }
-  expect(buildStampPayload({ commit, dirty: false }, { HERMES_DESKTOP_VARIANT: 'bundled' }, 'darwin', { runtime }).signedDmg).toBe(true)
-  expect(buildStampPayload({ commit, dirty: false }, { HERMES_DESKTOP_VARIANT: 'bundled' }, 'win32', { runtime }).signedDmg).toBeUndefined()
-  expect(buildStampPayload({ commit, dirty: false }, { HERMES_DESKTOP_VARIANT: 'light' }, 'darwin', { runtime }).signedDmg).toBeUndefined()
+  const runtime = { commands: { mercury: 'bin/mercury' } }
+  expect(buildStampPayload({ commit, dirty: false }, { MERCURY_DESKTOP_VARIANT: 'bundled' }, 'darwin', { runtime }).signedDmg).toBe(true)
+  expect(buildStampPayload({ commit, dirty: false }, { MERCURY_DESKTOP_VARIANT: 'bundled' }, 'win32', { runtime }).signedDmg).toBeUndefined()
+  expect(buildStampPayload({ commit, dirty: false }, { MERCURY_DESKTOP_VARIANT: 'light' }, 'darwin', { runtime }).signedDmg).toBeUndefined()
 })
 
 test('verifyMacDmg enforces codesign, team ID, stapler ticket, and spctl primary-signature open policy', () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'dmg-smoke-'))
   try {
-    const dmg = path.join(temp, 'HermesBundled-1.2.3-mac-arm64.dmg')
+    const dmg = path.join(temp, 'MercuryBundled-1.2.3-mac-arm64.dmg')
     fs.writeFileSync(dmg, 'dmg-fixture')
     const calls = []
     const exec = (cmd, args) => { calls.push([cmd, ...args]) }
@@ -242,11 +242,11 @@ test('verifyLinuxHeader and verifyLinuxMetadata enforce type-2 ELF arch, desktop
     builtAt: '2026-11-28T06:52:50.575Z',
     distribution: 'desktop-app', payload: 'bundled', updateMechanism: 'electron-updater',
     displayVersion: version,
-    runtime: { commands: { hermes: 'bin/hermes-canary' } },
+    runtime: { commands: { mercury: 'bin/mercury-canary' } },
   }
   const desktop = [
     '[Desktop Entry]',
-    'Name=Hermes Agent Canary',
+    'Name=Mercury Agent Canary',
     'Exec=AppRun --no-sandbox %U',
     `StartupWMClass=${expected.appId}`,
     `X-AppImage-Version=${version}`,
@@ -256,7 +256,7 @@ test('verifyLinuxHeader and verifyLinuxMetadata enforce type-2 ELF arch, desktop
   expect(verified).toEqual({
     version,
     bundleIdentifier: expected.appId,
-    cliName: 'hermes-canary',
+    cliName: 'mercury-canary',
     payloadKey: payloadCopyKey(stamp),
   })
   expect(payloadCopyKey({ ...stamp, source: 'fallback' })).toBeNull()
@@ -265,7 +265,7 @@ test('verifyLinuxHeader and verifyLinuxMetadata enforce type-2 ELF arch, desktop
   expect(() => verifyLinuxMetadata(desktop.replace(expected.appId, 'com.wrong.app'), stamp, { commit, tag })).toThrow('StartupWMClass')
   expect(() => verifyLinuxMetadata(desktop.replace(version, '9.9.9'), stamp, { commit, tag })).toThrow('X-AppImage-Version')
   expect(() => verifyLinuxMetadata(desktop.replace('Exec=AppRun', 'Exec=/usr/bin/other'), stamp, { commit, tag })).toThrow('AppRun')
-  expect(() => verifyLinuxMetadata(desktop, { ...stamp, runtime: { commands: { hermes: '../escape' } } }, { commit, tag })).toThrow('commands.hermes')
+  expect(() => verifyLinuxMetadata(desktop, { ...stamp, runtime: { commands: { mercury: '../escape' } } }, { commit, tag })).toThrow('commands.mercury')
 })
 
 test('shouldRequireStapledMacApp relaxes only canary DMG-extracted apps and verifyMac still enforces codesign and spctl', () => {
@@ -280,12 +280,12 @@ test('shouldRequireStapledMacApp relaxes only canary DMG-extracted apps and veri
 
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'mac-smoke-'))
   try {
-    const app = path.join(temp, 'Hermes Agent Canary.app')
+    const app = path.join(temp, 'Mercury Agent Canary.app')
     const expected = bundleIdentity(commit, canaryTag)
     const version = releaseVersion(canaryTag)
     fs.mkdirSync(path.join(app, 'Contents/MacOS'), { recursive: true })
     fs.mkdirSync(path.join(app, 'Contents/Resources/agent-payload'), { recursive: true })
-    const exe = path.join(app, 'Contents/MacOS/Hermes Agent Canary')
+    const exe = path.join(app, 'Contents/MacOS/Mercury Agent Canary')
     fs.writeFileSync(exe, '#!/bin/sh\n', { mode: 0o755 })
     fs.writeFileSync(path.join(app, 'Contents/Resources/install-stamp.json'), JSON.stringify({
       commit, tag: canaryTag, source: 'git', branch: canaryTag, dirty: false,
@@ -296,7 +296,7 @@ test('shouldRequireStapledMacApp relaxes only canary DMG-extracted apps and veri
     const plist = JSON.stringify({
       CFBundleIdentifier: expected.appId,
       CFBundleShortVersionString: version,
-      CFBundleExecutable: 'Hermes Agent Canary',
+      CFBundleExecutable: 'Mercury Agent Canary',
     })
     const makeDeps = (calls) => ({
       exec: (cmd, args) => {

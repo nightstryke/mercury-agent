@@ -6,7 +6,7 @@ description: "iFlytek Spark X2.6 and X2.6-4B via MaaS Chat Completions, with thi
 maintainer: bltang66
 tier: community
 category: models
-requires_hermes: ">=1.0.0"
+requires_mercury: ">=1.0.0"
 docs_url: https://github.com/bltang66/hermes-sparkmaas#readme
 version: "0.1.0"
 platforms: []

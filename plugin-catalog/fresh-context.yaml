@@ -5,7 +5,7 @@ description: Start the model's working context fresh after an idle break, in the
 maintainer: frendo22
 tier: community
 category: general
-requires_hermes: ">=0.23.4"
+requires_mercury: ">=0.23.4"
 version: "0.2.2"
 capabilities:
   provides_tools:

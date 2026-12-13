@@ -1,5 +1,5 @@
-import { Box, useStdout } from '@hermes/ink'
-import type { ImageRenderResult } from '@hermes/shared/gateway-events'
+import { Box, useStdout } from '@mercury/ink'
+import type { ImageRenderResult } from '@mercury/shared/gateway-events'
 import { useStore } from '@nanostores/react'
 import { memo, useEffect, useState } from 'react'
 

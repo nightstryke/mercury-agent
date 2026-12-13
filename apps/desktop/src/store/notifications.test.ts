@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { JsonRpcGatewayError } from '@hermes/shared'
+import { JsonRpcGatewayError } from '@mercury/shared'
 import { beforeEach, expect, test, vi } from 'vitest'
 
 import { en } from '@/i18n/en'
@@ -49,7 +49,7 @@ test('no ready speech-to-text provider toasts that reason, not a bare failure', 
   notifyError(
     new Error(
       'No STT provider available. Install faster-whisper for free local transcription, configure ' +
-        'HERMES_LOCAL_STT_COMMAND or install a local whisper CLI, set GROQ_API_KEY for free Groq Whisper, ' +
+        'MERCURY_LOCAL_STT_COMMAND or install a local whisper CLI, set GROQ_API_KEY for free Groq Whisper, ' +
         'set MISTRAL_API_KEY for Mistral Voxtral Transcribe, or set OPENAI_API_KEY for the OpenAI Whisper API.'
     ),
     'Voice transcription failed'
@@ -73,12 +73,12 @@ test('structured storage_* error codes route to Maintenance', () => {
   expect($routeRequest.get()?.path).toBe('/command-center?section=maintenance')
 })
 
-test('405 method-not-allowed toasts a restart in plain words with a Restart Hermes action', () => {
+test('405 method-not-allowed toasts a restart in plain words with a Restart Mercury action', () => {
   const before = $backendRestartRequest.get()
   notifyError(new Error('405 Method Not Allowed'), 'Request failed')
 
   expect(lastMessage()).not.toMatch(/405|Method Not Allowed|backend/i)
-  expect($notifications.get()[0]?.action?.label).toBe(en.notifications.actions.restartHermes)
+  expect($notifications.get()[0]?.action?.label).toBe(en.notifications.actions.restartMercury)
   $notifications.get()[0]?.action?.onClick()
   expect($backendRestartRequest.get()).toBe(before + 1)
 })
@@ -95,9 +95,9 @@ test('disk-full / ENOSPC phrasings are classified as disk-full, other storage fa
 test('notifyError posts the full error to desktop.log, not the summary', () => {
   const logLine = vi.fn()
 
-  const previous = (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+  const previous = (window as unknown as { mercuryDesktop?: unknown }).mercuryDesktop
 
-  ;(window as unknown as { hermesDesktop: { logLine: typeof logLine } }).hermesDesktop = { logLine }
+  ;(window as unknown as { mercuryDesktop: { logLine: typeof logLine } }).mercuryDesktop = { logLine }
 
   try {
     const error = new Error('sqlite3.OperationalError: database is locked')
@@ -111,9 +111,9 @@ test('notifyError posts the full error to desktop.log, not the summary', () => {
     expect(logLine.mock.calls[0][0]).toContain('session.ts:12')
   } finally {
     if (previous === undefined) {
-      delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+      delete (window as unknown as { mercuryDesktop?: unknown }).mercuryDesktop
     } else {
-      ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = previous
+      ;(window as unknown as { mercuryDesktop: unknown }).mercuryDesktop = previous
     }
   }
 })
@@ -122,7 +122,7 @@ test.each(['missing', 'closed'] as const)(
   'notifyError still shows a toast when the log bridge is %s',
   (state: 'missing' | 'closed'): void => {
     vi.stubGlobal(
-      'hermesDesktop',
+      'mercuryDesktop',
       state === 'missing'
         ? undefined
         : {
@@ -145,14 +145,14 @@ test.each(['missing', 'closed'] as const)(
 test('code-skew 503 unwraps to a restart-required summary, not raw IPC JSON', () => {
   notifyError(
     new Error(
-      'Error invoking remote method \'hermes:api\': Error: 503: {"detail":"Restart required: This process is running code from 08b4875f4a but the checkout on disk is now 48d2528066."}'
+      'Error invoking remote method \'mercury:api\': Error: 503: {"detail":"Restart required: This process is running code from 08b4875f4a but the checkout on disk is now 48d2528066."}'
     ),
     'Could not load models'
   )
 
-  expect(lastMessage()).not.toMatch(/hermes:api|systemctl|backend/i)
+  expect(lastMessage()).not.toMatch(/mercury:api|systemctl|backend/i)
   const before = $backendRestartRequest.get()
-  expect($notifications.get()[0]?.action?.label).toBe(en.notifications.actions.restartHermes)
+  expect($notifications.get()[0]?.action?.label).toBe(en.notifications.actions.restartMercury)
   $notifications.get()[0]?.action?.onClick()
   expect($backendRestartRequest.get()).toBe(before + 1)
 })
@@ -171,7 +171,7 @@ test('a detail that quotes something is shown whole, unescaped', () => {
 // shown whole (past the 180-char summary limit) and the Keys action opens that key, never OPENAI_API_KEY.
 function liveKeyRejection(message: string, key: string): Error {
   return new Error(
-    `Error invoking remote method 'hermes:api': Error: 502: ${JSON.stringify({ detail: { key, kind: 'api_key_rejected', message } })}`
+    `Error invoking remote method 'mercury:api': Error: 502: ${JSON.stringify({ detail: { key, kind: 'api_key_rejected', message } })}`
   )
 }
 
@@ -314,14 +314,14 @@ test('a launch-credentials refusal says the key changed and offers a new chat', 
 const sshTimeout = 'SSH operation to user@ssh.example.test timed out. It will be re-established on the next attempt.'
 
 const sshAuthFailed =
-  'SSH authentication to user@ssh.example.test failed. Hermes runs ssh non-interactively (BatchMode), so a key ' +
+  'SSH authentication to user@ssh.example.test failed. Mercury runs ssh non-interactively (BatchMode), so a key ' +
   'requiring a passphrase or 2FA must be loaded into ssh-agent first. Original error: Permission denied (publickey).'
 
 const objectDetail = (message: string, kind: string) => `502: ${JSON.stringify({ detail: { message, kind } })}`
 
 test.each([
   ['browser', (body: string) => body],
-  ['native IPC', (body: string) => `Error invoking remote method 'hermes:api': Error: ${body}`]
+  ['native IPC', (body: string) => `Error invoking remote method 'mercury:api': Error: ${body}`]
 ])('a %s error with an object detail toasts its message, not the JSON', (_, wrap) => {
   notifyError(new Error(wrap(objectDetail(sshTimeout, 'timeout'))), 'Test failed')
 
@@ -336,7 +336,7 @@ test('a long object-detail message keeps the fallback toast and puts the sentenc
 
 test('a proxy’s HTML error page toasts as one sentence with no markup detail; other errors keep their detail', () => {
   const page = `502: <!DOCTYPE html><html><head><title>502 Bad Gateway</title></head><body>${'<p>origin down</p>'.repeat(30)}</body></html>`
-  notifyError(new Error(`Error invoking remote method 'hermes:api': Error: ${page}`), 'Could not duplicate agent')
+  notifyError(new Error(`Error invoking remote method 'mercury:api': Error: ${page}`), 'Could not duplicate agent')
 
   const [shown] = $notifications.get()
   expect(shown?.message).toBe(en.notifications.errors.errorPage(502))

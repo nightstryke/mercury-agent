@@ -39,12 +39,12 @@ function makeFixture({ store = false, light = false, canary = false, tag = 'v0.2
     `module.exports = ${JSON.stringify({
       store,
       light,
-      appNamePascal: `HermesBundled${pascalSuffix}`,
-      artifactNamePascal: 'HermesBundled',
+      appNamePascal: `MercuryBundled${pascalSuffix}`,
+      artifactNamePascal: 'MercuryBundled',
       msixAppIdWithOrg: `NousResearch.HermesBundled${pascalSuffix}`
     })}\n`
   )
-  fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ name: 'hermes', version: '0.27.1' }))
+  fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ name: 'mercury', version: '0.27.1' }))
   const env = {
     ...process.env,
     ...gitIdentityEnv,
@@ -76,12 +76,12 @@ const assets = 'https://hermes-assets.nousresearch.com'
 // publication keeps its copy beside the feed (scripts/bundles/release_artifacts.py).
 test.each([
   ['v0.27.1', 'rc.2-v0.27.1', false, 'NousResearch.HermesBundled',
-    'releases/win32/stable/stable.appinstaller', version => `releases/tag/rc.2-v0.27.1/HermesBundled-${version}-win.msixbundle`],
+    'releases/win32/stable/stable.appinstaller', version => `releases/tag/rc.2-v0.27.1/MercuryBundled-${version}-win.msixbundle`],
   // No archive ref: the bundle stages under the payload tag, as the workflow's handoff stage does.
   ['v0.27.1', '', false, 'NousResearch.HermesBundled',
-    'releases/win32/stable/stable.appinstaller', version => `releases/tag/v0.27.1/HermesBundled-${version}-win.msixbundle`],
+    'releases/win32/stable/stable.appinstaller', version => `releases/tag/v0.27.1/MercuryBundled-${version}-win.msixbundle`],
   ['canary.20260907T001800Z-v0.27.1', '', true, 'NousResearch.HermesBundledCanary',
-    'releases/win32/canary/canary.appinstaller', version => `releases/win32/canary/HermesBundled-${version}-win.msixbundle`]
+    'releases/win32/canary/canary.appinstaller', version => `releases/win32/canary/MercuryBundled-${version}-win.msixbundle`]
 ])(
   'sideload release manifest %s (archive "%s") embeds uap13:AutoUpdate and the descriptor its promotion publishes',
   (tag, archive, canary, expectedIdentity, feed, bundle) => {
@@ -92,9 +92,9 @@ test.each([
     }
     const env = {
       ...process.env,
-      HERMES_DESKTOP_VARIANT: 'bundled',
-      HERMES_PAYLOAD_TAG: tag,
-      HERMES_ARCHIVE_TAG: archive,
+      MERCURY_DESKTOP_VARIANT: 'bundled',
+      MERCURY_PAYLOAD_TAG: tag,
+      MERCURY_ARCHIVE_TAG: archive,
       CLOUDFLARE_R2_PUBLIC_URL: `${assets}/`
     }
     const stagedPath = stageReleaseManifest(app, tag, env)
@@ -162,8 +162,8 @@ test('a tagged build that is not an eligible sideload release clears a stale Upd
   // (electron-builder.config.cjs refuses a non-HTTPS base before this hook runs).
   const env = {
     ...process.env,
-    HERMES_DESKTOP_VARIANT: 'bundled',
-    HERMES_PAYLOAD_TAG: 'v0.27.1',
+    MERCURY_DESKTOP_VARIANT: 'bundled',
+    MERCURY_PAYLOAD_TAG: 'v0.27.1',
     CLOUDFLARE_R2_PUBLIC_URL: ''
   }
   const manifest = fs.readFileSync(stageReleaseManifest(app, 'v0.27.1', env), 'utf8')
@@ -192,7 +192,7 @@ test('electron-builder win.extraResources includes Update.appinstaller only for 
 
   function loadConfig(env) {
     vi.unstubAllEnvs()
-    for (const key of ['HERMES_DESKTOP_VARIANT', 'HERMES_PAYLOAD_TAG', 'HERMES_BUILD_COMMIT', 'CLOUDFLARE_R2_PUBLIC_URL', '_HERMES_CHANNEL_REQUEST_JSON']) {
+    for (const key of ['MERCURY_DESKTOP_VARIANT', 'MERCURY_PAYLOAD_TAG', 'MERCURY_BUILD_COMMIT', 'CLOUDFLARE_R2_PUBLIC_URL', '_MERCURY_CHANNEL_REQUEST_JSON']) {
       vi.stubEnv(key, env[key] ?? '')
     }
     delete req.cache[identityPath]
@@ -203,10 +203,10 @@ test('electron-builder win.extraResources includes Update.appinstaller only for 
   const base = 'https://hermes-assets.nousresearch.com'
   const hasAi = cfg => cfg.win.extraResources.some(r => r.to === 'Update.appinstaller')
 
-  expect(hasAi(loadConfig({ HERMES_DESKTOP_VARIANT: 'bundled', HERMES_PAYLOAD_TAG: 'v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(true)
-  expect(hasAi(loadConfig({ HERMES_DESKTOP_VARIANT: 'bundled', HERMES_PAYLOAD_TAG: 'canary.20260907T001800Z-v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(true)
-  expect(hasAi(loadConfig({ HERMES_DESKTOP_VARIANT: 'store', HERMES_PAYLOAD_TAG: 'v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
-  expect(hasAi(loadConfig({ HERMES_DESKTOP_VARIANT: 'light', HERMES_PAYLOAD_TAG: 'v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
-  expect(hasAi(loadConfig({ HERMES_DESKTOP_VARIANT: 'bundled', HERMES_BUILD_COMMIT: 'a'.repeat(40), CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
-  expect(hasAi(loadConfig({ HERMES_DESKTOP_VARIANT: 'bundled', HERMES_PAYLOAD_TAG: '', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
+  expect(hasAi(loadConfig({ MERCURY_DESKTOP_VARIANT: 'bundled', MERCURY_PAYLOAD_TAG: 'v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(true)
+  expect(hasAi(loadConfig({ MERCURY_DESKTOP_VARIANT: 'bundled', MERCURY_PAYLOAD_TAG: 'canary.20260907T001800Z-v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(true)
+  expect(hasAi(loadConfig({ MERCURY_DESKTOP_VARIANT: 'store', MERCURY_PAYLOAD_TAG: 'v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
+  expect(hasAi(loadConfig({ MERCURY_DESKTOP_VARIANT: 'light', MERCURY_PAYLOAD_TAG: 'v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
+  expect(hasAi(loadConfig({ MERCURY_DESKTOP_VARIANT: 'bundled', MERCURY_BUILD_COMMIT: 'a'.repeat(40), CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
+  expect(hasAi(loadConfig({ MERCURY_DESKTOP_VARIANT: 'bundled', MERCURY_PAYLOAD_TAG: '', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
 })

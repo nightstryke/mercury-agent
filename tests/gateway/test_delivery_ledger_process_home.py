@@ -4,7 +4,7 @@ A multiplexed gateway connects each served profile's adapter inside that profile
 (``_profile_runtime_scope``), and the receive loop the adapter starts while connecting inherits it,
 so every final reply that bot sends is recorded from that context. The boot sweep that redelivers a
 reply cut off by a crash runs in the launch context. The ledger used to resolve its path through
-``get_hermes_home()``, which follows the override: the row landed in ``profiles/<name>/state.db``,
+``get_mercury_home()``, which follows the override: the row landed in ``profiles/<name>/state.db``,
 the sweep opened the launch ``state.db``, and the reply was never redelivered.
 
 Every other ledger test replaces ``_scope``; these leave it alone, since the launch home is what is
@@ -18,7 +18,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-import hermes_constants
+import mercury_constants
 from gateway import delivery_ledger as dl
 from gateway.config import Platform, PlatformConfig
 from gateway.platforms.base import BasePlatformAdapter, SendResult
@@ -62,16 +62,16 @@ class _ServedAdapter(BasePlatformAdapter):
         return SendResult(success=True, message_id="m-2")
 
 
-@pytest.fixture(params=["hermes-home-env", "platform-default"])
+@pytest.fixture(params=["mercury-home-env", "platform-default"])
 def launch_home(request, tmp_path, monkeypatch):
     root = tmp_path / "root"
     (root / "profiles" / "research").mkdir(parents=True)
-    if request.param == "hermes-home-env":
-        monkeypatch.setenv("HERMES_HOME", str(root))
+    if request.param == "mercury-home-env":
+        monkeypatch.setenv("MERCURY_HOME", str(root))
     else:
-        # A default gateway run in the foreground has no HERMES_HOME at all.
-        monkeypatch.delenv("HERMES_HOME", raising=False)
-        monkeypatch.setattr(hermes_constants, "_get_platform_default_hermes_home", lambda: root)
+        # A default gateway run in the foreground has no MERCURY_HOME at all.
+        monkeypatch.delenv("MERCURY_HOME", raising=False)
+        monkeypatch.setattr(mercury_constants, "_get_platform_default_mercury_home", lambda: root)
     return root
 
 

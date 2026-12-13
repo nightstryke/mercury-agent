@@ -10,7 +10,7 @@ import { secondaryWindowOwnerRoute } from '@/store/windows'
  */
 const WORKER_SCRIPT = '../../public/notification-worker.js'
 const SCOPE = 'https://hermes.example/hermes/'
-const TAB_QUERY = 'hermes:tab-query'
+const TAB_QUERY = 'mercury:tab-query'
 
 class FakeWindowClient {
   focused = 0
@@ -190,7 +190,7 @@ describe('notification worker', () => {
     // A tab opened before the worker registered is not controlled by it and must still count.
     expect(worker.clients.matchAll).toHaveBeenCalledWith({ includeUncontrolled: true, type: 'window' })
     expect(last.focused).toBe(1)
-    expect(last.messages).toEqual([{ sessionId: 'stored-1', type: 'hermes:focus-session' }])
+    expect(last.messages).toEqual([{ sessionId: 'stored-1', type: 'mercury:focus-session' }])
     expect([otherApp.focused, earlier.focused, otherApp.messages, earlier.messages]).toEqual([0, 0, [], []])
     expect(worker.clients.openWindow).not.toHaveBeenCalled()
   })
@@ -230,7 +230,7 @@ describe('notification worker', () => {
 
     await worker.click({ focusSessionId: 'stored-1' })
 
-    expect([tab.focused, tab.messages]).toEqual([1, [{ sessionId: 'stored-1', type: 'hermes:focus-session' }]])
+    expect([tab.focused, tab.messages]).toEqual([1, [{ sessionId: 'stored-1', type: 'mercury:focus-session' }]])
     expect([signIn.focused, signIn.messages]).toEqual([0, []])
   })
 
@@ -244,7 +244,7 @@ describe('notification worker', () => {
 
     expect([notifier.focused, notifier.messages]).toEqual([
       1,
-      [{ sessionId: 'stored-1', type: 'hermes:focus-session' }]
+      [{ sessionId: 'stored-1', type: 'mercury:focus-session' }]
     ])
     expect([other.focused, other.messages]).toEqual([0, []])
     expect(worker.clients.openWindow).not.toHaveBeenCalled()
@@ -293,7 +293,7 @@ describe('notification worker', () => {
     expect(worker.clients.get).toHaveBeenCalledWith('client-old-before-reload')
     expect([reloaded.focused, reloaded.messages]).toEqual([
       1,
-      [{ sessionId: 'stored-1', type: 'hermes:focus-session' }]
+      [{ sessionId: 'stored-1', type: 'mercury:focus-session' }]
     ])
     expect([unrelated.focused, unrelated.messages]).toEqual([0, []])
     expect(worker.clients.openWindow).not.toHaveBeenCalled()
@@ -341,8 +341,8 @@ describe('notification worker', () => {
 
     expect([last.queries, silent.queries, silent.focused]).toEqual([0, 0, 0])
     expect(last.messages).toEqual([
-      { sessionId: 'stored-1', type: 'hermes:focus-session' },
-      { sessionId: 'stored-2', type: 'hermes:focus-session' }
+      { sessionId: 'stored-1', type: 'mercury:focus-session' },
+      { sessionId: 'stored-2', type: 'mercury:focus-session' }
     ])
   })
 
@@ -403,7 +403,7 @@ describe('notification worker', () => {
     const page = await import('./browser-notifications')
     const opened: string[] = []
     const off = page.onBrowserFocusSession(id => opened.push(id))
-    page.installBrowserNotifications('/hermes')
+    page.installBrowserNotifications('/mercury')
 
     await worker.click({ focusSessionId: 'stored-1' })
 
@@ -431,7 +431,7 @@ describe('notification worker', () => {
     const page = await import('./browser-notifications')
     const opened: string[] = []
     const off = page.onBrowserFocusSession(id => opened.push(id))
-    page.installBrowserNotifications('/hermes', () => 'research')
+    page.installBrowserNotifications('/mercury', () => 'research')
 
     expect(
       await page.showBrowserNotification({ focusSessionId: 'stored-1', kind: 'approval', title: 'Approval' })
@@ -461,7 +461,7 @@ describe('notification worker', () => {
     const page = await import('./browser-notifications')
     const events: { id: string; owner?: { connectionId?: null | string; profile?: null | string } }[] = []
     const off = page.onBrowserFocusSession((id, owner) => events.push({ id, owner }))
-    page.installBrowserNotifications('/hermes', () => 'default')
+    page.installBrowserNotifications('/mercury', () => 'default')
 
     expect(
       await page.showBrowserNotification({
@@ -495,7 +495,7 @@ describe('notification worker', () => {
     expect([notifier.focused, notifier.queries, notifier.messages]).toEqual([
       1,
       0,
-      [{ sessionId: 'stored-1', type: 'hermes:focus-session' }]
+      [{ sessionId: 'stored-1', type: 'mercury:focus-session' }]
     ])
     expect([other.focused, other.queries, other.messages]).toEqual([0, 0, []])
     expect(worker.clients.openWindow).not.toHaveBeenCalled()
@@ -556,7 +556,7 @@ describe('notification worker', () => {
     const page = await import('./browser-notifications')
     const opened: string[] = []
     const off = page.onBrowserFocusSession(id => opened.push(id))
-    page.installBrowserNotifications('/hermes', () => 'research')
+    page.installBrowserNotifications('/mercury', () => 'research')
 
     expect(
       await page.showBrowserNotification({ focusSessionId: 'stored-suspended', kind: 'approval', title: 'Approval' })
@@ -577,12 +577,12 @@ describe('notification worker', () => {
 
     // Tab registers its notifier id before reload, then reloads (new WindowClient.id, same sessionStorage tab id).
     const port1 = { postMessage: vi.fn() } as unknown as MessagePort
-    await sw1.postFrom({ id: 'client-before' }, { tab: 'tab-1', type: 'hermes:client-id' }, [port1])
+    await sw1.postFrom({ id: 'client-before' }, { tab: 'tab-1', type: 'mercury:client-id' }, [port1])
 
     const reloadedSuspended = new FakeWindowClient(SCOPE, null, 'client-after')
     const swAfterReload = await startWorker([reloadedSuspended], idb)
     const port2 = { postMessage: vi.fn() } as unknown as MessagePort
-    await swAfterReload.postFrom({ id: 'client-after' }, { tab: 'tab-1', type: 'hermes:client-id' }, [port2])
+    await swAfterReload.postFrom({ id: 'client-after' }, { tab: 'tab-1', type: 'mercury:client-id' }, [port2])
 
     // Now the Service Worker cold-restarts (empty in-memory map) while the reloaded tab is suspended (id === null).
     const swCold = await startWorker([reloadedSuspended], idb)
@@ -597,7 +597,7 @@ describe('notification worker', () => {
     expect([reloadedSuspended.focused, reloadedSuspended.queries, reloadedSuspended.messages]).toEqual([
       1,
       0,
-      [{ sessionId: 'stored-after-reload', type: 'hermes:focus-session' }]
+      [{ sessionId: 'stored-after-reload', type: 'mercury:focus-session' }]
     ])
   })
 
@@ -607,10 +607,10 @@ describe('notification worker', () => {
     const reloaded = new FakeWindowClient(SCOPE, null, 'client-reloaded')
     const sw1 = await startWorker([duplicate, reloaded], idb)
 
-    await sw1.postFrom({ id: 'client-dup' }, { tab: 'tab-cloned', type: 'hermes:client-id' }, [
+    await sw1.postFrom({ id: 'client-dup' }, { tab: 'tab-cloned', type: 'mercury:client-id' }, [
       { postMessage: vi.fn() } as unknown as MessagePort
     ])
-    await sw1.postFrom({ id: 'client-reloaded' }, { tab: 'tab-cloned', type: 'hermes:client-id' }, [
+    await sw1.postFrom({ id: 'client-reloaded' }, { tab: 'tab-cloned', type: 'mercury:client-id' }, [
       { postMessage: vi.fn() } as unknown as MessagePort
     ])
 
@@ -639,7 +639,7 @@ describe('notification worker', () => {
     const windows: FakeWindowClient[] = [liveSuspended]
     const sw = await startWorker(windows, idb)
 
-    await sw.postFrom({ id: 'client-live-reloaded' }, { tab: 'tab-000-live', type: 'hermes:client-id' }, [
+    await sw.postFrom({ id: 'client-live-reloaded' }, { tab: 'tab-000-live', type: 'mercury:client-id' }, [
       { postMessage: vi.fn() } as unknown as MessagePort
     ])
 
@@ -652,7 +652,7 @@ describe('notification worker', () => {
 
       for (let i = start; i < start + 16; i += 1) {
         const closedTab = `tab-${String(i).padStart(3, '0')}-closed`
-        await sw.postFrom({ id: `client-closed-${i}` }, { tab: closedTab, type: 'hermes:client-id' }, [
+        await sw.postFrom({ id: `client-closed-${i}` }, { tab: closedTab, type: 'mercury:client-id' }, [
           { postMessage: vi.fn() } as unknown as MessagePort
         ])
       }
@@ -662,7 +662,7 @@ describe('notification worker', () => {
 
     // Now 32 closed-tab records plus tab-000-live exist; a new live tab pushes past MAX_TRACKED_NOTIFIERS.
     windows.push(liveNewcomer)
-    await sw.postFrom({ id: 'client-newcomer-live' }, { tab: 'tab-033-newcomer', type: 'hermes:client-id' }, [
+    await sw.postFrom({ id: 'client-newcomer-live' }, { tab: 'tab-033-newcomer', type: 'mercury:client-id' }, [
       { postMessage: vi.fn() } as unknown as MessagePort
     ])
 
@@ -679,7 +679,7 @@ describe('notification worker', () => {
     expect([liveSuspended.focused, liveSuspended.queries, liveSuspended.messages]).toEqual([
       1,
       0,
-      [{ sessionId: 'stored-live-survivor', type: 'hermes:focus-session' }]
+      [{ sessionId: 'stored-live-survivor', type: 'mercury:focus-session' }]
     ])
   })
 
@@ -693,13 +693,13 @@ describe('notification worker', () => {
 
     for (let i = 1; i <= 32; i += 1) {
       const pad = String(i).padStart(2, '0')
-      await sw.postFrom({ id: `client-live-${pad}` }, { tab: `tab-${pad}-live`, type: 'hermes:client-id' }, [
+      await sw.postFrom({ id: `client-live-${pad}` }, { tab: `tab-${pad}-live`, type: 'mercury:client-id' }, [
         { postMessage: vi.fn() } as unknown as MessagePort
       ])
     }
 
-    // A 33rd tab posts hermes:client-id and closes before the queued IDB write runs (absent from liveTabs).
-    await sw.postFrom({ id: 'client-33-already-closed' }, { tab: 'tab-33-closed', type: 'hermes:client-id' }, [
+    // A 33rd tab posts mercury:client-id and closes before the queued IDB write runs (absent from liveTabs).
+    await sw.postFrom({ id: 'client-33-already-closed' }, { tab: 'tab-33-closed', type: 'mercury:client-id' }, [
       { postMessage: vi.fn() } as unknown as MessagePort
     ])
 
@@ -716,7 +716,7 @@ describe('notification worker', () => {
     expect([liveTabs[0].focused, liveTabs[0].queries, liveTabs[0].messages]).toEqual([
       1,
       0,
-      [{ sessionId: 'stored-live-01', type: 'hermes:focus-session' }]
+      [{ sessionId: 'stored-live-01', type: 'mercury:focus-session' }]
     ])
   })
 
@@ -745,12 +745,12 @@ describe('notification worker', () => {
     })
 
     // Tab A starts announcing and pauses mid-liveWebappClients; Tab B announces the same notifier id before A resumes.
-    const postA = sw.postFrom({ id: 'client-dup-a' }, { tab: 'tab-dup-race', type: 'hermes:client-id' }, [
+    const postA = sw.postFrom({ id: 'client-dup-a' }, { tab: 'tab-dup-race', type: 'mercury:client-id' }, [
       { postMessage: vi.fn() } as unknown as MessagePort
     ])
     await tabAPaused
 
-    const postB = sw.postFrom({ id: 'client-dup-b' }, { tab: 'tab-dup-race', type: 'hermes:client-id' }, [
+    const postB = sw.postFrom({ id: 'client-dup-b' }, { tab: 'tab-dup-race', type: 'mercury:client-id' }, [
       { postMessage: vi.fn() } as unknown as MessagePort
     ])
     tabAGate.release()

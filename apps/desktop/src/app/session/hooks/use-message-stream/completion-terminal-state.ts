@@ -1,4 +1,4 @@
-import type { PersistedTurn } from '@hermes/shared'
+import type { PersistedTurn } from '@mercury/shared'
 
 import type { ErrorSurface } from '@/lib/error-surface'
 

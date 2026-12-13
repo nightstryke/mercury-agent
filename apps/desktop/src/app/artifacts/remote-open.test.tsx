@@ -9,7 +9,7 @@ import { $shellChoice } from '@/store/shell-variant'
 import { ArtifactsView } from './index'
 
 const paths = vi.hoisted(() => [
-  '~/.hermes/memories/USER.md',
+  '~/.mercury/memories/USER.md',
   './report.md',
   '../parent.md',
   String.raw`~\home.txt`,
@@ -22,8 +22,8 @@ const paths = vi.hoisted(() => [
 
 const getSessionMessages = vi.hoisted(() => vi.fn())
 
-vi.mock('@/hermes', async () => ({
-  ...(await vi.importActual('@/hermes')),
+vi.mock('@/mercury', async () => ({
+  ...(await vi.importActual('@/mercury')),
   listAllProfileSessions: async () => ({
     sessions: [{ id: 'artifact-session', title: 'Fixture', profile: 'origin-profile' }]
   }),
@@ -55,7 +55,7 @@ it.each([false, true])(
     })
     const saveGatewayFile = vi.fn().mockResolvedValue({ saved: true })
     const openExternal = vi.fn()
-    vi.stubGlobal('hermesDesktop', { saveGatewayFile, openExternal })
+    vi.stubGlobal('mercuryDesktop', { saveGatewayFile, openExternal })
     $connection.set({
       isFullscreen: false,
       nativeOverlayWidth: 0,

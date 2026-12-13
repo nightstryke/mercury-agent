@@ -85,7 +85,7 @@ def test_names():
 
 @pytest.mark.parametrize(("name", "value"), [
     ("GITHUB_RUN_ATTEMPT", "2"), ("GITHUB_RUN_ATTEMPT", None),
-    ("GITHUB_REPOSITORY", "someone/hermes-agent"),
+    ("GITHUB_REPOSITORY", "someone/mercury-agent"),
     ("PR", "0"), ("PR", "01"), ("PR", "12345678"), ("PR", "1a"), ("PR", None),
     ("GITHUB_RUN_ID", "0"), ("GITHUB_RUN_ID", "x"), ("GITHUB_RUN_ID", None),
     ("GH_TOKEN", ""), ("GH_TOKEN", None),

@@ -41,9 +41,9 @@ def xai(tmp_path, monkeypatch):
     """A signed-in xAI OAuth pool and an ``XAI_API_KEY``; ``xai.refuse`` maps a bearer to the status
     xAI answers it with (400 "Incorrect API key provided" for an unknown or expired one, 429 for a
     spent allowance)."""
-    from hermes_cli.config import invalidate_env_cache
+    from mercury_cli.config import invalidate_env_cache
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("MERCURY_HOME", str(tmp_path))
     monkeypatch.setenv("XAI_API_KEY", API_KEY)
     invalidate_env_cache()
     row = SimpleNamespace(access_token=OAUTH, runtime_api_key=None, runtime_base_url=None, base_url="")
@@ -107,7 +107,7 @@ def test_a_pinned_or_keyless_sign_in_refusal_names_the_way_out(xai, monkeypatch)
     assert xai.sent == [OAUTH]
 
     # Without a key to fall back on, auto says to add one.
-    from hermes_cli.config import invalidate_env_cache
+    from mercury_cli.config import invalidate_env_cache
     monkeypatch.delenv("XAI_API_KEY")
     invalidate_env_cache()
     xai.sent.clear()

@@ -5,7 +5,7 @@ description: "ParamHub as a model provider: Kimi and GLM models, pay per token. 
 maintainer: itbanque
 tier: community
 category: models
-requires_hermes: ">=0.23.3"
+requires_mercury: ">=0.23.3"
 docs_url: https://github.com/itbanque/hermes-paramhub#readme
 version: "0.1.0"
 title: ParamHub

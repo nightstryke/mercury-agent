@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { DesktopConnectionsRegistry, DesktopRegistryConnection, HermesApiRequest } from '@/global'
+import type { DesktopConnectionsRegistry, DesktopRegistryConnection, MercuryApiRequest } from '@/global'
 import { CLOUD_SNAPSHOT_POLL_MS } from '@/lib/cloud-machines-client'
 import { $notifications, clearNotifications } from '@/store/notifications'
 import { $shellChoice } from '@/store/shell-variant'
@@ -86,7 +86,7 @@ const snap = (accounts: CloudAccountSnapshot[], selfId: null | string = null): C
   self: { machineId: selfId }
 })
 
-/** The gateway's `/api/cloud/*` routes, faked behind `window.hermesDesktop.api`. */
+/** The gateway's `/api/cloud/*` routes, faked behind `window.mercuryDesktop.api`. */
 const gateway = {
   connect: vi.fn(),
   refresh: vi.fn(),
@@ -101,7 +101,7 @@ const ROUTES: [string, RegExp, keyof typeof gateway][] = [
   ['POST', /^\/api\/cloud\/agents\/[^/]+\/connect$/, 'connect']
 ]
 
-const api = vi.fn(async (request: HermesApiRequest) => {
+const api = vi.fn(async (request: MercuryApiRequest) => {
   const path = request.path.split('?')[0]
   const route = ROUTES.find(([method, pattern]) => method === (request.method ?? 'GET') && pattern.test(path))
 
@@ -115,11 +115,11 @@ const api = vi.fn(async (request: HermesApiRequest) => {
 function install(snapshot: CloudMachinesSnapshot) {
   gateway.snapshot.mockResolvedValue(snapshot)
   gateway.refresh.mockResolvedValue(snapshot)
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'mercuryDesktop', {
     configurable: true,
     value: {
       // A fresh transport per test: the bridge resolver builds one client per api.
-      api: (request: HermesApiRequest) => api(request),
+      api: (request: MercuryApiRequest) => api(request),
       connections: {
         list: vi.fn().mockResolvedValue(registry),
         remove: vi.fn(),
@@ -155,7 +155,7 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-describe('Hermes Cloud on the Machines page', () => {
+describe('Mercury Cloud on the Machines page', () => {
   it('says how to sign in with no account, and offers neither Create machine nor another account', async () => {
     install(snap([]))
     renderPanel()
@@ -229,7 +229,7 @@ describe('Hermes Cloud on the Machines page', () => {
     expect(gateway.refresh).not.toHaveBeenCalled()
   })
 
-  it('says the Hermes is too old, with no Retry, when it has no /api/cloud/machines route', async () => {
+  it('says the Mercury is too old, with no Retry, when it has no /api/cloud/machines route', async () => {
     install(snap([]))
     gateway.snapshot.mockRejectedValue(new Error('404: {"detail":"Not Found"}'))
     renderPanel()
@@ -352,7 +352,7 @@ describe('Hermes Cloud on the Machines page', () => {
     expect(screen.queryByLabelText(copy.loading)).toBeNull()
   })
 
-  it('disconnects a single connected Cloud machine after confirmation without signing out of Hermes Cloud', async () => {
+  it('disconnects a single connected Cloud machine after confirmation without signing out of Mercury Cloud', async () => {
     const betaRow: DesktopRegistryConnection = {
       ...alphaRow,
       cloudMachineId: 'm2',
@@ -373,9 +373,9 @@ describe('Hermes Cloud on the Machines page', () => {
         ])
       ])
     )
-    Object.assign(window.hermesDesktop, {
+    Object.assign(window.mercuryDesktop, {
       cloud: { logout: cloudLogout },
-      connections: { ...window.hermesDesktop.connections, remove }
+      connections: { ...window.mercuryDesktop.connections, remove }
     })
 
     const { container } = renderPanel([alphaRow, betaRow])
@@ -482,9 +482,9 @@ describe('Hermes Cloud on the Machines page', () => {
     let releaseFirstList!: () => void
     let listCalls = 0
     install(initialSnap)
-    Object.assign(window.hermesDesktop, {
+    Object.assign(window.mercuryDesktop, {
       connections: {
-        ...window.hermesDesktop.connections,
+        ...window.mercuryDesktop.connections,
         list: vi.fn().mockImplementation(
           () =>
             new Promise(resolve => {
@@ -574,7 +574,7 @@ describe('Hermes Cloud on the Machines page', () => {
   })
 })
 
-describe('Hermes Cloud in Saved connections', () => {
+describe('Mercury Cloud in Saved connections', () => {
   const renderRegistry = () =>
     render(
       <StrictMode>
@@ -590,7 +590,7 @@ describe('Hermes Cloud in Saved connections', () => {
     renderRegistry()
 
     fireEvent.click(await screen.findByText('Add connection'))
-    fireEvent.click(await screen.findByRole('button', { name: 'Hermes Cloud' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Mercury Cloud' }))
 
     expect(screen.queryByText(/^Extra .* headers$/)).toBeNull()
     expect(screen.queryByRole('button', { name: 'Save connection' })).toBeNull()

@@ -6,7 +6,7 @@ description: "Lets the agent search your calibre e-book libraries and read their
 maintainer: nftpoetrist
 tier: community
 category: tools
-requires_hermes: ">=0.23.4"
+requires_mercury: ">=0.23.4"
 version: "0.1.0"
 docs_url: https://github.com/nftpoetrist/hermes-calibre-library#readme
 readme: true

@@ -1,4 +1,4 @@
-import { isDefinitiveSessionMutationRejection, randomUuid } from '@hermes/shared'
+import { isDefinitiveSessionMutationRejection, randomUuid } from '@mercury/shared'
 
 import {
   getSession,
@@ -8,7 +8,7 @@ import {
   setSessionProjectMembershipRemote
 } from '@/api/sessions'
 import type { SidebarProjectTree } from '@/app/chat/sidebar/projects/workspace-groups'
-import type { ProjectMembershipEdit, SessionInfo } from '@/hermes'
+import type { ProjectMembershipEdit, SessionInfo } from '@/mercury'
 import { isMessagingSource, normalizeSessionSource } from '@/lib/session-source'
 import { agentSidebarKey, type AgentSidebarOwner } from '@/store/agent-sidebar-preferences'
 import {

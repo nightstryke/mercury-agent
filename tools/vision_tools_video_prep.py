@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Awaitable, Callable, Optional
 
 from agent.codex_responses_adapter import CodexUnsupportedVideoError
-from hermes_platform.resolver import locate_command
+from mercury_platform.resolver import locate_command
 from terminal_backends.local import build_subprocess_env
 
 logger = logging.getLogger(__name__)
@@ -158,7 +158,7 @@ async def prepare_video_for_responses(
     fps = max(max_frames / duration, 1e-6) if (duration is not None and duration > max_frames) else 1.0
     vf = f"fps={fps:.6g},{_SCALE_FILTER}"
 
-    with tempfile.TemporaryDirectory(prefix="hermes_video_prep_") as td:
+    with tempfile.TemporaryDirectory(prefix="mercury_video_prep_") as td:
         out_dir = Path(td)
         frame_pattern = str(out_dir / "frame_%04d.jpg")
         try:

@@ -1,4 +1,4 @@
-import type { CronJobSchedule } from '@/hermes'
+import type { CronJobSchedule } from '@/mercury'
 import { formatClock as formatClockOf, formatDate, formatDayTime, formatDayTimeWithYear } from '@/lib/time'
 
 import type { RoutinesCopy } from './routines-copy'

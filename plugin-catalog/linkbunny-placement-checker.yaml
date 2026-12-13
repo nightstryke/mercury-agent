@@ -7,7 +7,7 @@ maintainer: hboon
 tier: community
 category: web
 version: "1.0.0"
-requires_hermes: ">=0.23.4"
+requires_mercury: ">=0.23.4"
 docs_url: https://getlinkbunny.com/tools/backlink-placement-checker
 capabilities:
   provides_tools: []

@@ -5,7 +5,7 @@ description: "Control a robot vacuum that runs Valetudo through its local REST A
 maintainer: camescasse
 tier: community
 category: tools
-requires_hermes: ">=0.22.6"
+requires_mercury: ">=0.22.6"
 version: "0.2.0"
 title: Cloudless Vacuum
 docs_url: https://github.com/camescasse/hermes-cloudless-vacuum#readme

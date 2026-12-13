@@ -8,7 +8,7 @@ import { runAppInstallerChecker } from '../appinstaller-checker'
 
 import { packageGatewayPauseRecord } from './relaunch-waiter'
 
-export const PACKAGE_UPDATE_GATEWAYS_MODULE = 'hermes_cli.windows_package_update_gateways'
+export const PACKAGE_UPDATE_GATEWAYS_MODULE = 'mercury_cli.windows_package_update_gateways'
 // Cancel may also wait for a gateway whose stop had begun to exit and start it again.
 const PACKAGE_UPDATE_GATEWAYS_TIMEOUT_MS = { pause: 20_000, cancel: 90_000 } as const
 
@@ -16,7 +16,7 @@ export interface PackageUpdateGatewaysDeps {
   python: string
   pythonPath: string
   env: NodeJS.ProcessEnv
-  hermesHome: string
+  mercuryHome: string
   ownerPid: number
   log: (message: string) => void
   /** Stops this app's own backends before the swap. */
@@ -41,7 +41,7 @@ export function packageUpdateGateways(deps: PackageUpdateGatewaysDeps): PackageU
   const call = async (verb: 'pause' | 'cancel', args: string[]): Promise<void> => {
     const result = await run(deps.python, PACKAGE_UPDATE_GATEWAYS_MODULE, {
       args: [verb, ...args, '--record', record],
-      env: { ...deps.env, PYTHONPATH: deps.pythonPath, HERMES_HOME: deps.hermesHome },
+      env: { ...deps.env, PYTHONPATH: deps.pythonPath, MERCURY_HOME: deps.mercuryHome },
       timeoutMs: PACKAGE_UPDATE_GATEWAYS_TIMEOUT_MS[verb],
       waitForExit: true,
       onStderr: stderr => deps.log(`[updates] gateway ${verb} stderr: ${stderr.slice(0, 400)}`)

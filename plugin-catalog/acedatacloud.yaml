@@ -7,7 +7,7 @@ description: Chat with GPT, Claude, Gemini, GLM, DeepSeek, Grok, Kimi and MiMo m
 maintainer: AceDataCloud
 tier: community
 category: models
-requires_hermes: ">=0.21.5"
+requires_mercury: ">=0.21.5"
 version: "1.1.3"
 docs_url: https://github.com/AceDataCloud/ModelProviderHermes/blob/f4bfbcbf1122925fe34209d4d725eec54ce620b8/README.md
 known_issues:

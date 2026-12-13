@@ -17,7 +17,7 @@ import {
 const tempDirs: string[] = []
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-source-mig-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mercury-source-mig-'))
   tempDirs.push(dir)
 
   return dir
@@ -53,9 +53,9 @@ function makeStableStamp(overrides: Partial<InstallStamp> = {}): InstallStamp {
 function makeInspection(overrides: Partial<SourceInspectionReport> = {}): SourceInspectionReport {
   return {
     found: true,
-    source_root: '/home/u/.hermes/hermes-agent',
+    source_root: '/home/u/.mercury/mercury-agent',
     detected_via: ['default_root', 'cli_shim'],
-    hermes_home: '/home/u/.hermes',
+    mercury_home: '/home/u/.mercury',
     git: {
       is_git_repo: true,
       is_worktree: false,
@@ -87,12 +87,12 @@ function makeInspection(overrides: Partial<SourceInspectionReport> = {}): Source
       {
         kind: 'systemd_user',
         profile: 'default',
-        identifier: 'hermes-gateway.service',
-        path: '/home/u/.config/systemd/user/hermes-gateway.service',
+        identifier: 'mercury-gateway.service',
+        path: '/home/u/.config/systemd/user/mercury-gateway.service',
         enabled: true
       }
     ],
-    cli_shims: ['/home/u/.local/bin/hermes'],
+    cli_shims: ['/home/u/.local/bin/mercury'],
     dangling_shims: [],
     gui_leftovers: [],
     stale_install_keys: [],
@@ -106,12 +106,12 @@ function makeMigrationResult(overrides: Partial<SourceMigrationExecutionResult> 
   return {
     ok: true,
     status: 'migrated',
-    source_root: '/home/u/.hermes/hermes-agent',
+    source_root: '/home/u/.mercury/mercury-agent',
     deleted_checkout: true,
     stopped_pids: [12345],
-    removed_services: ['hermes-gateway.service'],
-    reregistered_services: ['hermes-gateway.service'],
-    removed_shims: ['/home/u/.local/bin/hermes'],
+    removed_services: ['mercury-gateway.service'],
+    reregistered_services: ['mercury-gateway.service'],
+    removed_shims: ['/home/u/.local/bin/mercury'],
     removed_gui_leftovers: [],
     removed_runtime_trees: [],
     pruned_config_keys: [],
@@ -135,14 +135,14 @@ function makeDeps(overrides: Partial<SourceMigrationGuardDeps> = {}) {
 
   const deps: SourceMigrationGuardDeps = {
     dialog,
-    appName: 'Hermes Agent',
+    appName: 'Mercury Agent',
     isPackaged: true,
     installStamp: makeStableStamp(),
     userDataDir,
-    hermesHome: '/home/u/.hermes',
-    payloadRoot: '/Applications/Hermes Agent.app/Contents/Resources/agent-payload',
+    mercuryHome: '/home/u/.mercury',
+    payloadRoot: '/Applications/Mercury Agent.app/Contents/Resources/agent-payload',
     env: {},
-    argv: ['Hermes Agent'],
+    argv: ['Mercury Agent'],
     inspectSource,
     migrateSource,
     afterMigrate,
@@ -193,7 +193,7 @@ describe('guardSourceToBundleMigration', () => {
     await expect(guardSourceToBundleMigration(deps)).resolves.toEqual({
       action: 'continue',
       reason: 'migrated-deleted',
-      sourceRoot: '/home/u/.hermes/hermes-agent'
+      sourceRoot: '/home/u/.mercury/mercury-agent'
     })
 
     expect(dialog.showMessageBox).toHaveBeenCalledWith(
@@ -204,7 +204,7 @@ describe('guardSourceToBundleMigration', () => {
     )
     expect(migrateSource).toHaveBeenCalledWith(
       expect.objectContaining({
-        sourceRoot: '/home/u/.hermes/hermes-agent',
+        sourceRoot: '/home/u/.mercury/mercury-agent',
         keepCheckout: false,
         forceStop: false
       })
@@ -213,7 +213,7 @@ describe('guardSourceToBundleMigration', () => {
     expect(readSourceMigrationPreference(userDataDir)).toEqual({
       dismissed: true,
       outcome: 'migrated-deleted',
-      sourceRoot: '/home/u/.hermes/hermes-agent'
+      sourceRoot: '/home/u/.mercury/mercury-agent'
     })
   })
 
@@ -235,7 +235,7 @@ describe('guardSourceToBundleMigration', () => {
     await expect(guardSourceToBundleMigration(deps)).resolves.toEqual({
       action: 'continue',
       reason: 'migrated-switched-over',
-      sourceRoot: '/home/u/.hermes/hermes-agent'
+      sourceRoot: '/home/u/.mercury/mercury-agent'
     })
 
     // Never offers a delete button for dirty/forked checkouts.
@@ -314,7 +314,7 @@ describe('guardSourceToBundleMigration', () => {
     await expect(guardSourceToBundleMigration(deps)).resolves.toEqual({
       action: 'continue',
       reason: 'migrated-deleted',
-      sourceRoot: '/home/u/.hermes/hermes-agent'
+      sourceRoot: '/home/u/.mercury/mercury-agent'
     })
 
     expect(migrateSource).toHaveBeenNthCalledWith(1, expect.objectContaining({ forceStop: false }))
@@ -342,7 +342,7 @@ describe('guardSourceToBundleMigration', () => {
           running_gateway_pids: [],
           services: [],
           cli_shims: [],
-          dangling_shims: ['/home/u/.local/bin/hermes']
+          dangling_shims: ['/home/u/.local/bin/mercury']
         })
       ),
       migrateSource: vi.fn(async () =>
@@ -362,9 +362,9 @@ describe('guardSourceToBundleMigration', () => {
   })
 
   describe('accepted migration that left source launchers behind', () => {
-    const keptRoot = '/home/u/.hermes/hermes-agent'
-    const staleLauncher = 'C:\\Users\\u\\.hermes\\bin\\hermes.cmd'
-    const liveLauncher = '/home/u/.local/bin/hermes'
+    const keptRoot = '/home/u/.mercury/mercury-agent'
+    const staleLauncher = 'C:\\Users\\u\\.mercury\\bin\\mercury.cmd'
+    const liveLauncher = '/home/u/.local/bin/mercury'
 
     function danglingReport(overrides: Partial<SourceInspectionReport> = {}): SourceInspectionReport {
       return makeInspection({
@@ -661,7 +661,7 @@ describe('guardSourceToBundleMigration', () => {
       // A different checkout is a new finding and gets the normal prompt, not a silent repair.
       const other = makeDeps({
         inspectSource: vi.fn(async () =>
-          makeInspection({ source_root: '/home/u/src/other-hermes', repairable_shims: [staleLauncher] })
+          makeInspection({ source_root: '/home/u/src/other-mercury', repairable_shims: [staleLauncher] })
         )
       })
       seed(other.userDataDir, { dismissed: true, outcome: 'switched-over', sourceRoot: keptRoot })
@@ -675,7 +675,7 @@ describe('guardSourceToBundleMigration', () => {
       const report = makeInspection({
         running_gateway_pids: [],
         services: [
-          { kind: 'pending_reregister', profile: 'default', identifier: 'hermes-gateway', path: null, enabled: true }
+          { kind: 'pending_reregister', profile: 'default', identifier: 'mercury-gateway', path: null, enabled: true }
         ],
         cli_shims: []
       })
@@ -710,8 +710,8 @@ describe('source migration consent wording', () => {
       expect(options.buttons).toContain('Not now')
       expect(detail).not.toMatch(/Either choice/i)
       expect(detail).toContain(
-        `${lead} also removes the Start Menu Hermes shortcut the installer created for this checkout ` +
-          '(bundled Hermes Agent has its own Start Menu entry) and points its Desktop Hermes shortcut at bundled Hermes Agent; ' +
+        `${lead} also removes the Start Menu Mercury shortcut the installer created for this checkout ` +
+          '(bundled Mercury Agent has its own Start Menu entry) and points its Desktop Mercury shortcut at bundled Mercury Agent; ' +
           'other shortcuts are left unchanged.'
       )
       expect(detail).not.toMatch(/points the Desktop and Start Menu/)
@@ -719,7 +719,7 @@ describe('source migration consent wording', () => {
 
       if (!inspection.can_delete_checkout) {
         expect(detail).toContain(
-          "Switching over hands off CLI links, the gateway and the installer's Hermes shortcuts to bundled Hermes Agent."
+          "Switching over hands off CLI links, the gateway and the installer's Mercury shortcuts to bundled Mercury Agent."
         )
       }
     }
@@ -732,7 +732,7 @@ describe('source migration consent wording', () => {
       await guardSourceToBundleMigration(deps)
       const detail = String((dialog.showMessageBox.mock.calls[0] as unknown as [{ detail: string }])[0].detail)
 
-      expect(detail).toContain('Switching over only hands off CLI links and the gateway to bundled Hermes Agent.')
+      expect(detail).toContain('Switching over only hands off CLI links and the gateway to bundled Mercury Agent.')
       expect(detail).not.toMatch(/shortcut/i)
     }
   })
@@ -749,7 +749,7 @@ describe('accepted migration source root', () => {
     await expect(guardSourceToBundleMigration(partial.deps)).resolves.toEqual({
       action: 'continue',
       reason: 'migrated-partial',
-      sourceRoot: '/home/u/.hermes/hermes-agent'
+      sourceRoot: '/home/u/.mercury/mercury-agent'
     })
 
     const failed = makeDeps({ migrateSource: vi.fn(async () => makeMigrationResult({ ok: false, status: 'failed' })) })

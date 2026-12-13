@@ -38,23 +38,23 @@ SESSION_KEY = "tui-profile-1"
 
 
 @pytest.fixture()
-def hermes_home(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+def mercury_home(tmp_path, monkeypatch):
+    home = tmp_path / ".mercury"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("MERCURY_HOME", str(home))
     yield home
 
 
 @pytest.fixture()
-def server(hermes_home):
+def server(mercury_home):
     # Mocks are scoped to the initial import only (see
     # tests/tui_gateway/test_protocol.py for the rationale).
     with patch.dict(
         "sys.modules",
         {
-            "hermes_cli.env_loader": MagicMock(),
-            "hermes_cli.banner": MagicMock(),
+            "mercury_cli.env_loader": MagicMock(),
+            "mercury_cli.banner": MagicMock(),
         },
     ):
         mod = importlib.import_module("tui_gateway.server")
@@ -72,9 +72,9 @@ def server(hermes_home):
 
 
 @pytest.fixture()
-def launch_db(server, hermes_home):
+def launch_db(server, mercury_home):
     """The launch profile's state.db, wired in as the ``_get_db()`` handle."""
-    db = storage_handle(hermes_home)
+    db = storage_handle(mercury_home)
     server._db = db
     return db
 

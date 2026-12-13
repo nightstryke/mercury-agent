@@ -8,7 +8,7 @@ description: "Market-based subagent delegation provider (`delegation.backend: cl
 maintainer: misakamikotoghr-5205
 tier: community
 category: models
-requires_hermes: ">=0.22.5"
+requires_mercury: ">=0.22.5"
 docs_url: https://github.com/misakamikotoghr-5205/hermes-hackathon-plugins/blob/main/claim-market-router/README.md
 platforms: []
 capabilities:

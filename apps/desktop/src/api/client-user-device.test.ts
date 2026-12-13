@@ -1,13 +1,13 @@
-import { userDeviceAgentKey } from '@hermes/shared'
+import { userDeviceAgentKey } from '@mercury/shared'
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { HermesConnection } from '@/global'
+import type { MercuryConnection } from '@/global'
 import { $userDevice } from '@/store/user-device'
 
 import type { UserDeviceBridge } from '../../electron/user-device/bridge-types'
 
-import { HermesGateway } from './client'
+import { MercuryGateway } from './client'
 
 class FakeWebSocket extends EventTarget {
   static OPEN = 1
@@ -59,8 +59,8 @@ const descriptor = {
   username: 'me'
 }
 
-async function dialWith(target: Pick<HermesConnection, 'connectionId' | 'launcher' | 'mode'>) {
-  const gateway = new HermesGateway({ dialTarget: () => target })
+async function dialWith(target: Pick<MercuryConnection, 'connectionId' | 'launcher' | 'mode'>) {
+  const gateway = new MercuryGateway({ dialTarget: () => target })
   const dial = gateway.connect('ws://backend/api/ws').catch(() => undefined)
 
   await vi.waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1))
@@ -84,7 +84,7 @@ async function dialWith(target: Pick<HermesConnection, 'connectionId' | 'launche
 
 const declared = (socket: FakeWebSocket) => socket.requests().filter(r => 'device' in r.params)
 
-describe('HermesGateway offers this computer only to another machine', () => {
+describe('MercuryGateway offers this computer only to another machine', () => {
   beforeEach(() => {
     FakeWebSocket.instances = []
     vi.stubGlobal('WebSocket', FakeWebSocket)
@@ -94,12 +94,12 @@ describe('HermesGateway offers this computer only to another machine', () => {
       state: async () => ({ agents: {}, descriptor })
     }
 
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = { userDevice: bridge }
+    ;(window as unknown as { mercuryDesktop: unknown }).mercuryDesktop = { userDevice: bridge }
   })
 
   afterEach(() => {
     vi.unstubAllGlobals()
-    delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+    delete (window as unknown as { mercuryDesktop?: unknown }).mercuryDesktop
   })
 
   it('declares the descriptor on a remote connection: on by default for every agent there', async () => {

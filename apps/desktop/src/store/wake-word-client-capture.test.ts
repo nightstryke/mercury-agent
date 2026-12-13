@@ -65,7 +65,7 @@ beforeEach(() => {
 
 describe('client capture failure surfacing (issue #119089)', () => {
   it('lands the ear off with the reason when the PCM chain dies after arming', async () => {
-    applyWakeStartResult({ capture: 'client', frame_length: 1280, phrase: 'hey hermes', started: true })
+    applyWakeStartResult({ capture: 'client', frame_length: 1280, phrase: 'hey mercury', started: true })
     await flush()
 
     expect($wakeWord.get()).toMatchObject({ listening: true, notice: '' })
@@ -105,7 +105,7 @@ describe('the off reason wins over the unheard list', () => {
       throw new Error('Permission denied')
     })
 
-    applyWakeStartResult({ capture: 'client', frame_length: 1280, phrase: 'hey hermes', started: true, unheard: taken })
+    applyWakeStartResult({ capture: 'client', frame_length: 1280, phrase: 'hey mercury', started: true, unheard: taken })
     await flush()
 
     const state = $wakeWord.get()
@@ -115,7 +115,7 @@ describe('the off reason wins over the unheard list', () => {
   })
 
   it('an owned status after an unheard start shows its own reason', () => {
-    applyWakeStartResult({ capture: 'local', phrase: 'hey hermes', started: true, unheard: taken })
+    applyWakeStartResult({ capture: 'local', phrase: 'hey mercury', started: true, unheard: taken })
     applyWakeStatus({ available: true, enabled: true, listening: false, reason: 'owned' } as never)
 
     const state = $wakeWord.get()
@@ -125,7 +125,7 @@ describe('the off reason wins over the unheard list', () => {
 
   it('the no-phrase refusal keeps its list through a plain status, and never shows a raw code', () => {
     applyWakeStartResult({ reason: 'unheard', started: false, unheard: taken })
-    applyWakeStatus({ available: true, enabled: true, listening: false, phrase: 'hey hermes' })
+    applyWakeStatus({ available: true, enabled: true, listening: false, phrase: 'hey mercury' })
 
     const state = $wakeWord.get()
     expect(wakeWordUnheard(state)).toEqual(taken)
@@ -148,7 +148,7 @@ describe('one socket per arm', () => {
         method === 'wake.status'
           ? { available: true, enabled: true, listening: false }
           : method === 'wake.start'
-            ? { capture: 'client', frame_length: 1280, phrase: 'hey hermes', started: true }
+            ? { capture: 'client', frame_length: 1280, phrase: 'hey mercury', started: true }
             : { fed: true, paused: true, stopped: true }
       ),
       setState: (state: string) => {
@@ -239,7 +239,7 @@ describe('a client mic failure holds the ear off (#145749)', () => {
         method === 'wake.status'
           ? { available: true, capture: 'client', enabled: true, listening: false }
           : method === 'wake.start'
-            ? { capture: 'client', frame_length: 1280, phrase: 'hey hermes', started: true }
+            ? { capture: 'client', frame_length: 1280, phrase: 'hey mercury', started: true }
             : { resumed: false, stopped: true }
       ),
       setState: (state: string) => {
@@ -343,7 +343,7 @@ describe('a client mic failure holds the ear off (#145749)', () => {
     await toggleWakeWord()
     await flush()
     socket.request.mockClear()
-    started({ capture: 'client', frame_length: 1280, phrase: 'hey hermes', started: true })
+    started({ capture: 'client', frame_length: 1280, phrase: 'hey mercury', started: true })
     await late
     await flush()
 
@@ -372,7 +372,7 @@ describe('a lost link is not a dead mic (#145749 review)', () => {
         return method === 'wake.status'
           ? { available: true, capture: 'client', enabled: true, listening: false }
           : method === 'wake.start'
-            ? { capture: 'client', frame_length: 1280, phrase: 'hey hermes', started: true }
+            ? { capture: 'client', frame_length: 1280, phrase: 'hey mercury', started: true }
             : { fed: true, stopped: true }
       }),
       setState: (state: string) => {
@@ -399,7 +399,7 @@ describe('a lost link is not a dead mic (#145749 review)', () => {
     await flush()
     capture.stop.mockClear()
 
-    // hermes update / sleep / a Wi-Fi blip: the socket drops. Capture stops with it, and a
+    // mercury update / sleep / a Wi-Fi blip: the socket drops. Capture stops with it, and a
     // watchdog trip from the feeds that were already rejected changes nothing.
     socket.setState('closed')
     expect(capture.stop).toHaveBeenCalled()
@@ -455,7 +455,7 @@ describe('a lost link is not a dead mic (#145749 review)', () => {
       method === 'wake.status'
         ? { available: true, capture: 'client', enabled: true, frame_length: 1280, listening: true }
         : method === 'wake.start'
-          ? { capture: 'client', frame_length: 1280, phrase: 'hey hermes', started: true }
+          ? { capture: 'client', frame_length: 1280, phrase: 'hey mercury', started: true }
           : { fed: true, resumed: true, stopped: true }
     )
 
@@ -466,9 +466,9 @@ describe('a lost link is not a dead mic (#145749 review)', () => {
     await flush()
 
     // slash.ts `/wake on`: wake.start persist:true, then applyWakeStartResult.
-    applyWakeStartResult({ capture: 'client', frame_length: 1280, phrase: 'hey hermes', started: true })
+    applyWakeStartResult({ capture: 'client', frame_length: 1280, phrase: 'hey mercury', started: true })
     await flush()
-    // "hey hermes" fires (client PCM stops), the voice turn ends.
+    // "hey mercury" fires (client PCM stops), the voice turn ends.
     stopClientCapture()
     vi.mocked(startClientWakeCapture).mockClear()
     await resumeWakeAfterVoice()
@@ -486,7 +486,7 @@ describe('connection switch', () => {
   })
 
   it("stops the outgoing backend's ear and re-homes the next arm on the new connection", async () => {
-    // A primary-connection switch kept the old backend listening: its "hey hermes" then opened
+    // A primary-connection switch kept the old backend listening: its "hey mercury" then opened
     // the new connection's same-named agent.
     const ask = (socket: { request: ReturnType<typeof vi.fn> }) => socket.request.mock.calls.map(([m, p]) => [m, p])
 
@@ -496,7 +496,7 @@ describe('connection switch', () => {
       request: vi.fn(async (method: string) =>
         method === 'wake.status'
           ? { available: true, enabled: true, listening: false }
-          : { capture: 'local', phrase: 'hey hermes', started: true, stopped: true }
+          : { capture: 'local', phrase: 'hey mercury', started: true, stopped: true }
       )
     })
 
@@ -535,7 +535,7 @@ describe('connection switch', () => {
       request: vi.fn(async (method: string) =>
         method === 'wake.status'
           ? { available: true, enabled: true, listening: false }
-          : { capture: 'local', phrase: 'hey hermes', started: true }
+          : { capture: 'local', phrase: 'hey mercury', started: true }
       )
     }
     sockets.connectionId = 'conn-b'
@@ -583,7 +583,7 @@ describe('connection switch', () => {
       request: vi.fn((method: string) =>
         method === 'wake.status'
           ? new Promise(resolve => answers.push(resolve))
-          : Promise.resolve({ capture: 'local', phrase: 'hey hermes', started: true, stopped: true })
+          : Promise.resolve({ capture: 'local', phrase: 'hey mercury', started: true, stopped: true })
       )
     })
     const oldAnswers: Array<(status: unknown) => void> = []
@@ -623,7 +623,7 @@ describe('connection switch', () => {
       request: vi.fn(async (method: string) =>
         method === 'wake.status'
           ? { available: true, enabled: true, listening: false }
-          : { capture: 'client', frame_length: 1280, phrase: 'hey hermes', started: true, stopped: true }
+          : { capture: 'client', frame_length: 1280, phrase: 'hey mercury', started: true, stopped: true }
       )
     })
     const outgoing = socket()
@@ -686,7 +686,7 @@ describe('one mic stream', () => {
     }
 
     vi.mocked(startClientWakeCapture).mockImplementationOnce(racing).mockImplementationOnce(racing)
-    const started = { capture: 'client', frame_length: 1280, phrase: 'hey hermes', started: true }
+    const started = { capture: 'client', frame_length: 1280, phrase: 'hey mercury', started: true }
 
     applyWakeStartResult(started)
     applyWakeStartResult(started)

@@ -7,14 +7,14 @@ description: "Run Python, JavaScript, Bash, Go and Rust in isolated cloud sandbo
 maintainer: kuboprotocol
 tier: community
 category: tools
-requires_hermes: ">=0.21.6"
+requires_mercury: ">=0.21.6"
 docs_url: https://vertalrun.com/docs/#mcp
 image: https://raw.githubusercontent.com/kuboprotocol/hermes-vertal-run/384342fb510d144dfebe1d92fcbee10cc641ff4b/assets/banner.png
 readme: true
 platforms: []
 known_issues:
-  - "Sign in once after installing: hermes mcp add vertalrun --url https://vertalrun.com/mcp --auth oauth --connect-timeout 300"
-  - "No browser (server, SSH, scheduled runs): use a Vertal Run API key instead: hermes mcp add vertalrun --url https://vertalrun.com/mcp --auth header --connect-timeout 300"
+  - "Sign in once after installing: mercury mcp add vertalrun --url https://vertalrun.com/mcp --auth oauth --connect-timeout 300"
+  - "No browser (server, SSH, scheduled runs): use a Vertal Run API key instead: mercury mcp add vertalrun --url https://vertalrun.com/mcp --auth header --connect-timeout 300"
 capabilities:
   provides_tools: []
   provides_hooks: []

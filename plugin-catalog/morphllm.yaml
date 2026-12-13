@@ -7,7 +7,7 @@ maintainer: morphllm
 category: models
 docs_url: https://github.com/morphllm/morph-hermes#readme
 version: "1.0.0"
-requires_hermes: ">=0.23.0"
+requires_mercury: ">=0.23.0"
 capabilities:
   provides_tools: []
   provides_hooks: []

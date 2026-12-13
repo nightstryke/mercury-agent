@@ -174,15 +174,15 @@ export function restoreDescriptors(target: object, descriptors: Map<string, Save
   }
 }
 
-export function clearHermesGlobalKeys(target: object): void {
+export function clearMercuryGlobalKeys(target: object): void {
   for (const sym of Object.getOwnPropertySymbols(target)) {
-    if (sym.description?.startsWith('hermes.')) {
+    if (sym.description?.startsWith('mercury.')) {
       Reflect.deleteProperty(target, sym)
     }
   }
 
   for (const key of Object.getOwnPropertyNames(target)) {
-    if (key.startsWith('__HERMES_') || key.startsWith('__hermes')) {
+    if (key.startsWith('__MERCURY_') || key.startsWith('__mercury')) {
       Reflect.deleteProperty(target, key)
     }
   }

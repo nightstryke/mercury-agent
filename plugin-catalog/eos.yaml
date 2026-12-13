@@ -9,7 +9,7 @@ maintainer: Nova Spivack
 tier: community
 category: automation
 docs_url: https://github.com/novaspivack/eos/tree/main/plugins/agent-plugin
-requires_hermes: ">=0.21.6"
+requires_mercury: ">=0.21.6"
 readme: true
 platforms: []
 capabilities:

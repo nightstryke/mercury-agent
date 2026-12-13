@@ -1,4 +1,4 @@
-import { gaugeTitle, type ModelOptionsResult } from '@hermes/shared'
+import { gaugeTitle, type ModelOptionsResult } from '@mercury/shared'
 import { useStore } from '@nanostores/react'
 import { useMemo, useSyncExternalStore } from 'react'
 import { useNavigate } from 'react-router'
@@ -88,7 +88,7 @@ import {
   openUpdateOverlayFor,
   versionScopeKey
 } from '@/store/updates'
-import type { FreeTierStatus, StatusResponse, UsageStats } from '@/types/hermes'
+import type { FreeTierStatus, StatusResponse, UsageStats } from '@/types/mercury'
 
 import { CRON_ROUTE, SETTINGS_ROUTE, WEBHOOKS_ROUTE } from '../../routes'
 import { STATUSBAR_WAITING, type StatusbarItem } from '../statusbar-controls'
@@ -177,7 +177,7 @@ function buildBackendVersionItem({
   waitingCount,
   waitingForIdle
 }: BackendVersionItemInput): StatusbarItem | null {
-  // Hermes Cloud updates its agents itself: no backend pill, as outside remote mode.
+  // Mercury Cloud updates its agents itself: no backend pill, as outside remote mode.
   if (connectionMode !== 'remote' || cloudOwnsBackend) {
     return null
   }
@@ -246,7 +246,7 @@ export function useStatusbarItems({
   const sessionsShowing = useStore($paneVisible('sessions'))
   const profileRailVisible = useStore($profileRailVisible)
   const simplifiedAgents = usePortalShell()
-  const botsShowing = useStore($paneVisible('hermes-bots:pane'))
+  const botsShowing = useStore($paneVisible('mercury-bots:pane'))
   const primaryBusy = useStore($busy)
   // Draft / primary composer atom — used only while the focused surface is the
   // primary (or a draft with no runtime slice yet). A focused TILE keeps its
@@ -554,7 +554,7 @@ export function useStatusbarItems({
       version: desktopVersion?.appVersion
     })
 
-    // A Webapp served by Hermes Cloud: Cloud updates it, so there is no version/update pill to open.
+    // A Webapp served by Mercury Cloud: Cloud updates it, so there is no version/update pill to open.
     return versionItem('client', status, applying, copy.toggleVersion, cloudOwnsUpdates.client)
   }, [
     cloudOwnsUpdates.client,

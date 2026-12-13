@@ -6,7 +6,7 @@ description: "Source-backed web search, news, company and LinkedIn lookups, fina
 maintainer: seltz-ai
 tier: community
 category: web
-requires_hermes: ">=0.22.2"
+requires_mercury: ">=0.22.2"
 docs_url: https://github.com/seltz-ai/seltz-hermes-plugin/blob/cfa816cfcd6532baa13bb33877b7b5fddc1a9647/README.md
 version: "1.0.0"
 platforms: []

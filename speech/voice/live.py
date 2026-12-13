@@ -1,8 +1,8 @@
-"""GPT-Live voice chat mode: the full-duplex voice frontend that delegates to Hermes.
+"""GPT-Live voice chat mode: the full-duplex voice frontend that delegates to Mercury.
 
 ``voice.voice_chat_mode: gpt-live`` replaces the chained STT → turn → TTS loop with ONE
 full-duplex voice model (OpenAI ``gpt-live-1.1``) that owns the microphone and the speaker and
-delegates every real request to Hermes as its *client-delegation* backend. Hermes stays the
+delegates every real request to Mercury as its *client-delegation* backend. Mercury stays the
 agent: whatever model/provider the session has selected answers, with the full toolset.
 
 Division of labour (the Live API has no tools of its own in client mode):
@@ -16,16 +16,16 @@ Division of labour (the Live API has no tools of its own in client mode):
   default, the key when the plan refuses or its voice allowance is spent);
 * the renderer turns each ``session.delegation.created`` into a normal ``prompt.submit`` on the
   active session (surface ``voice-live``) and streams the reply back as
-  ``session.commentary.append`` — Hermes' answer is what the voice speaks.
+  ``session.commentary.append`` — Mercury' answer is what the voice speaks.
 
 One row of the engine table in ``speech.voice.live_engines``; the persona and delegation policy
 every engine shares are in ``speech.voice.live_policy``.
 
 Vendor contract: https://developers.openai.com/api/docs/guides/live (+ live-delegation,
-voice-webrtc). On an OpenAI key billing is $0.05/min of session time, separate from the Hermes
+voice-webrtc). On an OpenAI key billing is $0.05/min of session time, separate from the Mercury
 turn; on the ChatGPT sign-in it counts against the plan's voice allowance instead. The
 subscription call shape is OpenAI Codex's (``codex-rs/codex-api/src/endpoint/realtime_call.rs``),
-first mapped for Hermes by dr3007 in #166296 (the API's ``/v1/live/sessions`` refuses the sign-in:
+first mapped for Mercury by dr3007 in #166296 (the API's ``/v1/live/sessions`` refuses the sign-in:
 403 "Session access denied").
 """
 
@@ -42,9 +42,9 @@ from typing import Any, Optional
 
 from agent.codex_headers import codex_cloudflare_headers
 from agent.voice_turn_route import voice_instructions
-from hermes_cli import auth_codex
-from hermes_cli.auth_constants import AuthError
-from hermes_cli.urllib_security import open_credentialed_url
+from mercury_cli import auth_codex
+from mercury_cli.auth_constants import AuthError
+from mercury_cli.urllib_security import open_credentialed_url
 from speech.voice import live_auth
 from speech.voice.live_auth import LiveCredential
 from speech.voice.live_policy import LIVE_PERSONA, MissingLiveCredential, voice_section
@@ -83,9 +83,9 @@ SOURCE_CONFIG = "voice.gpt_live.api_key"
 SOURCE_API_KEY = "OpenAI API key"
 SOURCE_CHATGPT = "ChatGPT subscription"
 NO_CREDENTIAL_REASON = ("Sign in with ChatGPT or add an OpenAI API key "
-                        "(hermes auth add openai-codex, OPENAI_API_KEY or voice.gpt_live.api_key)")
+                        "(mercury auth add openai-codex, OPENAI_API_KEY or voice.gpt_live.api_key)")
 ACCESS = live_auth.EngineAccess(engine="GPT-Live", account="ChatGPT", vendor="OpenAI",
-                                config_key="voice.gpt_live.auth", sign_in="hermes auth add openai-codex")
+                                config_key="voice.gpt_live.auth", sign_in="mercury auth add openai-codex")
 
 
 def _chatgpt_sign_in(read_only: bool) -> Optional[LiveCredential]:

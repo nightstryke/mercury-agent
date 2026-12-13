@@ -359,7 +359,7 @@ PULL_PATH = f"{REPO_API}/pulls/{PR}"
 
 def pull(head: str) -> dict:
     return {"number": PR, "state": "open", "base": {"repo": {"full_name": fakes.REPOSITORY}},
-            "head": {"sha": head, "repo": {"full_name": "someone/hermes-agent"}}}
+            "head": {"sha": head, "repo": {"full_name": "someone/mercury-agent"}}}
 
 
 def auth_steps(monkeypatch, tmp_path, body: str, head_now: str) -> tuple[str, dict]:

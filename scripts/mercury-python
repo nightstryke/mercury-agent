@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Run Python in this checkout's environment: `scripts/mercury-python ARGS...`.
+#
+# A GitHub Actions job runs the interpreter setup-pm exported as MERCURY_PYTHON,
+# so a recipe never re-runs setup on a runner. Anywhere else MERCURY_PYTHON may
+# be inherited from a wrapped `mercury` (a release venv without the dev tools),
+# so scripts/run-in-mercury-env applies (and if stale, syncs) the environment
+# `source ./activate` gives a shell.
+set -euo pipefail
+
+if [ "${GITHUB_ACTIONS:-}" = true ] && [ -z "${__MERCURY_ACTIVATED:-}" ] && [ -n "${MERCURY_PYTHON:-}" ] \
+    && [ -x "$MERCURY_PYTHON" ]; then
+    exec "$MERCURY_PYTHON" "$@"
+fi
+exec "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/run-in-mercury-env" python "$@"

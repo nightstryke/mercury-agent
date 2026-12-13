@@ -84,7 +84,7 @@ export function usePortalComposerGrown(editorRef: RefObject<HTMLDivElement | nul
   // forward typing skips `getComputedStyle` + `document.body` probe layout completely.
   const tooWidePrefixRef = useRef<null | string>(null)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- local, non-atom bookkeeping (grown-row latch)
+  // eslint-disable-next-line mercury-desktop/no-atom-mirrored-ref -- local, non-atom bookkeeping (grown-row latch)
   useEffect(() => {
     const editor = editorRef.current
 

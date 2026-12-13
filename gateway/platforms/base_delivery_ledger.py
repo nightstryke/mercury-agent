@@ -9,7 +9,7 @@ import asyncio
 import logging
 from typing import Any, Awaitable, Callable, Optional
 
-from hermes_cli.observability.shared_metrics_gateway import stop_reply_clock
+from mercury_cli.observability.shared_metrics_gateway import stop_reply_clock
 
 logger = logging.getLogger("gateway.platforms.base")
 

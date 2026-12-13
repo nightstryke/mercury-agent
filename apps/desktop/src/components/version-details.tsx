@@ -85,8 +85,8 @@ export function hasVersionDetailRows(
         version.distribution === 'nix' ||
         version.distribution === 'docker' ||
         distributionLabelKey(version) ||
-        version.hermesRuntime?.type === 'embedded' ||
-        version.hermesRuntime?.type === 'external' ||
+        version.mercuryRuntime?.type === 'embedded' ||
+        version.mercuryRuntime?.type === 'external' ||
         version.installId
     )
   )
@@ -127,7 +127,7 @@ interface VersionDetailsProps {
 
 /**
  * Shared build-provenance display. Reads from `$desktopVersion`
- * (populated from the build stamp / `hermes:version` IPC), so every
+ * (populated from the build stamp / `mercury:version` IPC), so every
  * surface — the About settings page, the updates overlay — shows the
  * same version, branch, commit, distribution, runtime, and install id
  * from one source of truth. Renders nothing when it has no rows.
@@ -166,12 +166,12 @@ function formatRuntimeLabel(
   version: DesktopVersionInfo,
   u: ReturnType<typeof useI18n>['t']['updates']
 ): string | null {
-  if (version.hermesRuntime?.type === 'embedded') {
+  if (version.mercuryRuntime?.type === 'embedded') {
     return u.versionDetailsRuntimeEmbedded
   }
-  if (version.hermesRuntime?.type === 'external') {
-    return version.hermesRuntime.source
-      ? runtimeSourceLabel(version.hermesRuntime.source)
+  if (version.mercuryRuntime?.type === 'external') {
+    return version.mercuryRuntime.source
+      ? runtimeSourceLabel(version.mercuryRuntime.source)
       : u.versionDetailsRuntimeExternal
   }
 
@@ -245,7 +245,7 @@ function VersionDetailsList({
         <div className="flex justify-between gap-4">
           <dt className="text-muted-foreground">{u.versionDetailsInstallId}</dt>
           <dd className="break-all text-right font-mono text-xs">
-            {version.installId} ({version.hermesRoot})
+            {version.installId} ({version.mercuryRoot})
           </dd>
         </div>
       )}

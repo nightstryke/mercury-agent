@@ -8,8 +8,8 @@ from hypothesis import settings
 from hypothesis.configuration import storage_directory
 
 
-def test_hermes_hypothesis_profile_is_hermetic(tmp_path_factory: pytest.TempPathFactory) -> None:
-    assert settings.get_current_profile_name() == "hermes"
+def test_mercury_hypothesis_profile_is_hermetic(tmp_path_factory: pytest.TempPathFactory) -> None:
+    assert settings.get_current_profile_name() == "mercury"
     active = settings()
     assert active.database is None
     assert active.deadline is None

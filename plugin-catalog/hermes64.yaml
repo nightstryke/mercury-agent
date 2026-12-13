@@ -7,7 +7,7 @@ description: "Author and edit room-based N64-era-style 3D games with story check
 maintainer: Qhantom-Labs
 tier: community
 category: tools
-requires_hermes: ">=0.18.2"
+requires_mercury: ">=0.18.2"
 docs_url: https://github.com/Qhantom-Labs/hermes64#readme
 version: "1.0.0-rc"
 image: https://raw.githubusercontent.com/Qhantom-Labs/hermes64-media/054fdba10b448dc4b3f35583b59de8c78e0f06c5/catalog/hermes64-card.jpg
@@ -28,7 +28,7 @@ known_issues:
   - "Image audits can fail on some style packs even when bots complete; agent-designed games may need iteration."
   - "Godot setup is a human-confirmed download from official hosts; the optional export templates are about 1.25 GB."
   - "macOS apps are ad-hoc signed, not notarized; Gatekeeper acceptance on other Macs is not established."
-  - "Validation (hermes plugins validate --install-deps) passes with one warning, a guarded hermes_cli import used for older-version discovery, and an in-process isolation note for one proof tool."
+  - "Validation (mercury plugins validate --install-deps) passes with one warning, a guarded mercury_cli import used for older-version discovery, and an in-process isolation note for one proof tool."
 capabilities:
   provides_tools:
     - hermes64_scaffold

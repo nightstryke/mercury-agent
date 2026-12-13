@@ -10,7 +10,7 @@ description: "Signal over schedule for multi-agent setups: a deterministic messa
 maintainer: rishiruben
 tier: community
 category: automation
-requires_hermes: ">=0.21.0"
+requires_mercury: ">=0.21.0"
 docs_url: https://github.com/rishiruben/hermes-household-fleet#readme
 version: "0.1.1"
 platforms: [linux, macos]

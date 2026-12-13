@@ -113,9 +113,9 @@ export const ACTIONS: readonly GalleryEntry[] = [
     use: 'Copy a value to the clipboard with its own copied / failed feedback.',
     group: 'actions',
     examples: [
-      { label: 'button', render: () => <CopyButton text="hermes" /> },
-      { label: 'icon', render: () => <CopyButton appearance="icon" text="hermes" /> },
-      { label: 'inline', render: () => <CopyButton appearance="inline" text="hermes" /> }
+      { label: 'button', render: () => <CopyButton text="mercury" /> },
+      { label: 'icon', render: () => <CopyButton appearance="icon" text="mercury" /> },
+      { label: 'inline', render: () => <CopyButton appearance="inline" text="mercury" /> }
     ]
   },
   {

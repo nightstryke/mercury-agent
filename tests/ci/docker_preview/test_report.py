@@ -35,7 +35,7 @@ def env(tmp_path, event_path):
     return {
         "AUTH_RESULT": "success", "ADMIT_RESULT": "success", "ACK_RESULT": "success", "PLAN_RESULT": "success",
         "BUILD_RESULT": "success", "PUBLISH_RESULT": "success",
-        "PR": "1234", "HEAD_SHA": HEAD, "HEAD_REPO": "someone/hermes-agent", "COMMENT_ID": "555",
+        "PR": "1234", "HEAD_SHA": HEAD, "HEAD_REPO": "someone/mercury-agent", "COMMENT_ID": "555",
         "REQUESTER_LOGIN": "octocat", "REQUESTER_ID": "583231",
         "DECISION": "proceed", "ACTIVE_RUN_ID": "", "ACK_COMMENT_ID": "987",
         "BASE": "0.23.3", "VERSION": "0.23.3+12.g1a2b3c4", "DISTANCE": "12", "COMMIT_DATE": "1765000000",
@@ -60,7 +60,7 @@ def test_a_full_publish_has_the_whole_schema(env):
         "schema": 1,
         "status": "published",
         "repository": "NousResearch/hermes-agent",
-        "pr": 1234, "headSha": HEAD, "headRepo": "someone/hermes-agent",
+        "pr": 1234, "headSha": HEAD, "headRepo": "someone/mercury-agent",
         "request": {"commentId": 555, "login": "octocat", "userId": 583231, "authorized": True},
         "base": "0.23.3", "version": "0.23.3+12.g1a2b3c4",
         "registry": "docker.io", "imageRepository": "nousresearch/hermes-agent", "platform": "linux/amd64",
@@ -237,7 +237,7 @@ def test_main_writes_the_result_and_a_summary_without_the_title(env, tmp_path):
     assert data["status"] == "published"
     summary = (tmp_path / "summary.md").read_text(encoding="utf-8") if (tmp_path / "summary.md").exists() else ""
     assert "| slim | `docker.io/nousresearch/hermes-agent:" in summary
-    assert "`octocat`" in summary and "`someone/hermes-agent`" in summary
+    assert "`octocat`" in summary and "`someone/mercury-agent`" in summary
     assert "TITLE-MUST-NOT-LEAK" not in summary
     assert "```json" in summary
 

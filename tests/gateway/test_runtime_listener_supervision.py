@@ -34,9 +34,9 @@ async def test_runtime_wait_observes_listener_exit(tmp_path, listener_failure):
     from gateway.run import GatewayRunner
     from gateway import run_runtime, run_runtime_listener
     from gateway.runtime_ownership import process_ownership
-    from hermes_constants import get_hermes_home
+    from mercury_constants import get_mercury_home
 
-    process_ownership.reserve([get_hermes_home()])
+    process_ownership.reserve([get_mercury_home()])
     runner = GatewayRunner(GatewayConfig())
     waiter = None
     try:
@@ -72,9 +72,9 @@ async def test_listener_failure_stops_bootstrap_background_threads(monkeypatch):
     import threading
     from gateway import run_bootstrap, run_runtime
     from gateway.config import GatewayConfig
-    from hermes_constants import get_hermes_home
+    from mercury_constants import get_mercury_home
 
-    get_hermes_home().chmod(0o700)
+    get_mercury_home().chmod(0o700)
     stopped = threading.Event()
     threads = []
 

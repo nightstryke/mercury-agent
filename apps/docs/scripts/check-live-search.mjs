@@ -86,7 +86,7 @@ async function checkBrowser(check) {
 async function probe() {
   const found = await readDeployedConfig(DOCS_URL);
   if (found.error) return fail(found.error);
-  const pages = found.config.indexName === 'hermes docs';
+  const pages = found.config.indexName === 'mercury docs';
   if (!pages && found.config.indexName !== FUMADOCS_INDEX) return fail('Unexpected deployed docs search index');
   ok(found.note);
   const { failures: algoliaFailures, notes, hitUrls } = await checkAlgolia(found.config, { docsUrl: DOCS_URL });

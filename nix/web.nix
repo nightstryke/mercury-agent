@@ -1,6 +1,6 @@
 # Dashboard compilation consumes prepared icons; no npm lifecycle preparation.
-{ hermesNpmLib, generatedIcons, ... }:
-hermesNpmLib.buildPnpmPackage {
+{ mercuryNpmLib, generatedIcons, ... }:
+mercuryNpmLib.buildPnpmPackage {
   dirs = [
     "web"
     "apps/shared"

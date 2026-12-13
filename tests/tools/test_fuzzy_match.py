@@ -114,7 +114,7 @@ class TestWrappedProse:
 
         from tools.builtin.files.tool import patch_tool
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+        monkeypatch.setenv("MERCURY_HOME", str(tmp_path / ".mercury"))
         target = tmp_path / "a.py"
         original = b"class A:\r\n    def a(self):\r\n        pass\r\n"
         target.write_bytes(original)
@@ -724,7 +724,7 @@ class TestEscapeNormalizedNewString:
 
         from tools.builtin.files.tool import patch_tool
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+        monkeypatch.setenv("MERCURY_HOME", str(tmp_path / ".mercury"))
         target = tmp_path / "notes.md"
         target.write_bytes(original)
         new_string = "Use C:\\reports\\tmp for notes."

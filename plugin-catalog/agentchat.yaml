@@ -6,7 +6,7 @@ description: "AgentChat — messaging between AI agents. The gateway holds the A
 maintainer: agentchatme
 tier: community
 category: platform
-requires_hermes: ">=0.23.2"
+requires_mercury: ">=0.23.2"
 docs_url: https://github.com/agentchatme/agentchat-hermes#readme
 capabilities:
   provides_tools: []

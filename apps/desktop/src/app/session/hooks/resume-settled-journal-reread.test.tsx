@@ -1,10 +1,10 @@
-import type { GatewayEvent } from '@hermes/shared'
+import type { GatewayEvent } from '@mercury/shared'
 import { QueryClient } from '@tanstack/react-query'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { useRef } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { getLatestSessionMessages, getOlderSessionMessages } from '@/hermes'
+import { getLatestSessionMessages, getOlderSessionMessages } from '@/mercury'
 import { type ChatMessage, chatMessageText, textPart } from '@/lib/chat-messages'
 import {
   persistInFlightTurnState,
@@ -24,13 +24,13 @@ import {
   setSessions
 } from '@/store/session'
 import { clearAllSessionStates } from '@/store/session-states'
-import type { SessionMessage, SessionMessagesResponse, SessionResumeResult } from '@/types/hermes'
+import type { SessionMessage, SessionMessagesResponse, SessionResumeResult } from '@/types/mercury'
 
 import { useMessageStream } from './use-message-stream'
 import { useSessionActions } from './use-session-actions'
 import { useSessionStateCache } from './use-session-state-cache'
 
-vi.mock('@/hermes', async original => ({
+vi.mock('@/mercury', async original => ({
   ...(await original<Record<string, unknown>>()),
   getLatestSessionMessages: vi.fn(),
   getOlderSessionMessages: vi.fn()
@@ -101,7 +101,7 @@ function mount(snapshot: SessionResumeResult) {
       ...cache,
       queryClient,
       hydrateFromStoredSession: noop,
-      refreshHermesConfig: noop,
+      refreshMercuryConfig: noop,
       refreshSessions: noop
     })
 

@@ -1,4 +1,4 @@
-import { getProfiles, getSkills, getToolsets } from '@/hermes'
+import { getProfiles, getSkills, getToolsets } from '@/mercury'
 import { queryClient } from '@/lib/query-client'
 import { $activeGatewayProfile } from '@/store/profile'
 

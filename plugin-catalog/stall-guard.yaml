@@ -6,7 +6,7 @@ description: "Nudges a turn that ends on a narrated next step instead of a tool 
 maintainer: npetroff24
 tier: community
 category: tools
-requires_hermes: ">=0.23.0"
+requires_mercury: ">=0.23.0"
 version: "0.3.3"
 readme: true
 known_issues:

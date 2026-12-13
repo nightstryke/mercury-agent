@@ -7,17 +7,17 @@ import subprocess
 import sys
 import types
 
-import hermes_cli
+import mercury_cli
 
 
 def test_gateway_slash_commands_spawn_update_survives_v0236_subprocess_compat(tmp_path, monkeypatch):
-    real_compat = importlib.import_module("hermes_cli._subprocess_compat")
-    legacy = types.ModuleType("hermes_cli._subprocess_compat")
+    real_compat = importlib.import_module("mercury_cli._subprocess_compat")
+    legacy = types.ModuleType("mercury_cli._subprocess_compat")
     for name, value in vars(real_compat).items():
         if name != "reap_in_background":
             setattr(legacy, name, value)
-    monkeypatch.setitem(sys.modules, "hermes_cli._subprocess_compat", legacy)
-    monkeypatch.setattr(hermes_cli, "_subprocess_compat", legacy)
+    monkeypatch.setitem(sys.modules, "mercury_cli._subprocess_compat", legacy)
+    monkeypatch.setattr(mercury_cli, "_subprocess_compat", legacy)
 
     spawned: list[list[str]] = []
 
@@ -30,5 +30,5 @@ def test_gateway_slash_commands_spawn_update_survives_v0236_subprocess_compat(tm
 
     from gateway import slash_commands
 
-    slash_commands._spawn_detached_update(["hermes"], tmp_path / "out.log", tmp_path / "rc.txt")
+    slash_commands._spawn_detached_update(["mercury"], tmp_path / "out.log", tmp_path / "rc.txt")
     assert len(spawned) == 1

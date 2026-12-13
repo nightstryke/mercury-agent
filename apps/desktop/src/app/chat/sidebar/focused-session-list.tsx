@@ -1,6 +1,6 @@
 import { type ComponentProps, useMemo } from 'react'
 
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/mercury'
 import { useStoreSelector } from '@/lib/use-session-slice'
 import { $focusedStoredSessionId } from '@/store/session-focus'
 

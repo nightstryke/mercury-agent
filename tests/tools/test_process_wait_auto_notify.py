@@ -10,9 +10,9 @@ import terminal_backends.process_registry as pr
 
 @pytest.fixture
 def sleeper(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".mercury"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("MERCURY_HOME", str(home))
     session = pr.process_registry.spawn_local("sleep 30", cwd=str(tmp_path), task_id="t-autonotify")
     session.notify_on_complete = False
     yield home, session
@@ -39,7 +39,7 @@ def test_opt_out_keeps_plain_polling(sleeper, tmp_path, monkeypatch):
     managed = tmp_path / "managed"
     managed.mkdir()
     (managed / "config.yaml").write_text("terminal:\n  process_wait_auto_notify: false\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
+    monkeypatch.setenv("MERCURY_MANAGED_DIR", str(managed))
     for _ in range(3):
         result = _wait(session.id)
         assert result["status"] == "timeout"
@@ -50,10 +50,10 @@ def test_opt_out_keeps_plain_polling(sleeper, tmp_path, monkeypatch):
 def test_caller_that_does_not_own_the_completion_keeps_plain_polling(tmp_path, monkeypatch):
     """A caller acting through the owning task but bound to session B must not be told to stop:
     the completion is routed to session A. (Session B alone cannot reach A's process at all, #108413.)"""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("MERCURY_HOME", str(tmp_path))
     session = pr.process_registry.spawn_local("sleep 30", cwd=str(tmp_path), task_id="owner-a", session_key="owner-a")
     session.notify_on_complete = False
-    monkeypatch.setenv("HERMES_SESSION_KEY", "caller-b")
+    monkeypatch.setenv("MERCURY_SESSION_KEY", "caller-b")
     try:
         for _ in range(3):
             result = json.loads(process_manage_tool._handle_process(
@@ -93,7 +93,7 @@ def test_a_finite_turn_its_stop_gate_does_not_serve_is_never_promised_a_later_tu
     from terminal_backends.conformance import hosted_scope_for
     import tools.process_registry_wait_policy as policy
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("MERCURY_HOME", str(tmp_path))
     with finite_turn_scope(True):
         assert policy._can_deliver_completion(), "the finite stop gate delivers it"
         with bind_state(hosted_scope_for("agent-finite")):

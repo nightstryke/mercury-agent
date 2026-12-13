@@ -1,7 +1,7 @@
-import { isStableOpen, pluginSocketPathFor, reconnectBackoffDelayMs } from '@hermes/shared'
+import { isStableOpen, pluginSocketPathFor, reconnectBackoffDelayMs } from '@mercury/shared'
 import type { ReadableAtom } from 'nanostores'
 
-import type { HermesConnection } from '@/global'
+import type { MercuryConnection } from '@/global'
 import { hostHas } from '@/lib/host-capabilities'
 import { RECONNECT_ATTEMPT_TIMEOUT_MS, withTimeout } from '@/lib/with-timeout'
 
@@ -9,7 +9,7 @@ import {
   $apiRequestScope,
   getApiRequestConnection,
   getApiRequestProfile,
-  hermesApi,
+  mercuryApi,
   type OwnerScope,
   profileScoped
 } from './client'
@@ -52,8 +52,8 @@ function pluginRequestScope(): PluginRequestScope {
  *  openSecondary bounds the same *For/plain pair.
  *
  *  Exported for tests. */
-export async function activeConnection(scope: PluginRequestScope = pluginRequestScope()): Promise<HermesConnection> {
-  const getConnectionFor = window.hermesDesktop.getConnectionFor
+export async function activeConnection(scope: PluginRequestScope = pluginRequestScope()): Promise<MercuryConnection> {
+  const getConnectionFor = window.mercuryDesktop.getConnectionFor
   const { connectionId, profile } = scope
 
   if (connectionId && getConnectionFor) {
@@ -65,18 +65,18 @@ export async function activeConnection(scope: PluginRequestScope = pluginRequest
   }
 
   return withTimeout(
-    window.hermesDesktop.getConnection(profile),
+    window.mercuryDesktop.getConnection(profile),
     RECONNECT_ATTEMPT_TIMEOUT_MS,
     `Timed out connecting to profile "${profile}"`
   )
 }
 
-/** Options for a plugin REST call — mirrors the app's own `hermesDesktop.api`
+/** Options for a plugin REST call — mirrors the app's own `mercuryDesktop.api`
  *  shape, minus the path (which is namespace-derived). */
 export interface PluginRestOptions {
   method?: string
   body?: unknown
-  /** Single-file multipart upload (see HermesApiRequest.upload). */
+  /** Single-file multipart upload (see MercuryApiRequest.upload). */
   upload?: { filename: string; contentType?: string; bytes: ArrayBuffer }
   timeoutMs?: number
 }
@@ -104,14 +104,14 @@ function pluginPathSuffix(caller: string, path: string): string {
  *  namespace) is the future declared-capability seam; today the namespace IS
  *  the boundary. */
 export async function pluginRest<T>(pluginId: string, path: string, opts: PluginRestOptions = {}): Promise<T> {
-  if (!window.hermesDesktop?.api) {
-    throw new Error('Hermes desktop bridge unavailable')
+  if (!window.mercuryDesktop?.api) {
+    throw new Error('Mercury desktop bridge unavailable')
   }
 
   const suffix = pluginPathSuffix('pluginRest', path)
   const owner = $pluginOwner?.get()
 
-  return hermesApi<T>({
+  return mercuryApi<T>({
     path: `/api/plugins/${pluginId}${suffix}`,
     method: opts.method,
     body: opts.body,
@@ -136,13 +136,13 @@ type PluginSocketTarget = null | string | { protocols: string[]; url: string } |
  *  Webapp (`!hostHas('urlTokenAuth')`) mints a single-use scoped ticket carried via subprotocol
  *  (never in the URL); OAuth remotes in native Electron resolve null (polling fallback). */
 async function pluginSocketUrl(
-  connection: HermesConnection,
+  connection: MercuryConnection,
   pluginId: string,
   suffix: string,
   scope: PluginRequestScope
 ): Promise<PluginSocketTarget> {
   if (connection.authMode === 'native' || !hostHas('urlTokenAuth')) {
-    const mint = window.hermesDesktop.getPluginWsUrl
+    const mint = window.mercuryDesktop.getPluginWsUrl
 
     // An IPC round-trip (Electron) or same-origin ticket mint (Webapp) with no deadline of its
     // own, bounded like activeConnection().
@@ -229,12 +229,12 @@ export function pluginSocket(pluginId: string, path: string, onMessage: (data: u
     const stale = () => disposed || dial !== generation
 
     // No bridge: stay on the polling fallback.
-    if (!window.hermesDesktop?.getConnection) {
+    if (!window.mercuryDesktop?.getConnection) {
       return
     }
 
     const dialScope = pluginRequestScope()
-    let connection: HermesConnection
+    let connection: MercuryConnection
 
     try {
       connection = await activeConnection(dialScope)

@@ -329,7 +329,7 @@ jobs:
           docker buildx build \
             --platform linux/amd64 \
             --file "$SOURCE_DIR/Dockerfile" \
-            --build-arg "HERMES_BOT_DESKTOP=$DESKTOP" \
+            --build-arg "MERCURY_BOT_DESKTOP=$DESKTOP" \
             --provenance=false \
             --sbom=false \
             --label "org.opencontainers.image.revision=$HEAD_SHA" \

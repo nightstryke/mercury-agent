@@ -438,7 +438,7 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
       setWorkspaceScope('sessions')
       $newChatProfile.set(null)
       deps.startFreshSession()
-      window.dispatchEvent(new CustomEvent('hermes:new-session-shortcut'))
+      window.dispatchEvent(new CustomEvent('mercury:new-session-shortcut'))
     },
     'session.newTab': () => deps.openNewSessionTab(),
     'session.newWindow': () => void openNewWindow(),
@@ -598,7 +598,7 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
   useEffect(() => {
     const updateF12Ownership = () => {
       const hasF12Binding = [...$comboIndex.get().keys()].some(combo => combo === 'f12' || combo.endsWith('+f12'))
-      window.hermesDesktop?.setF12ShortcutActive?.(hasF12Binding || $capture.get() !== null)
+      window.mercuryDesktop?.setF12ShortcutActive?.(hasF12Binding || $capture.get() !== null)
     }
 
     const stopBindings = $comboIndex.subscribe(updateF12Ownership)
@@ -607,7 +607,7 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
     return () => {
       stopBindings()
       stopCapture()
-      window.hermesDesktop?.setF12ShortcutActive?.(false)
+      window.mercuryDesktop?.setF12ShortcutActive?.(false)
     }
   }, [])
 
@@ -615,13 +615,13 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
     // The Linux main process forwards Ctrl/Cmd+F because some compositors grab
     // it before the renderer sees the keydown (#81727). Run the registered
     // action, so the IPC path and the chord share one Settings-aware handler.
-    return window.hermesDesktop?.onOpenFindBarRequested?.(() => {
+    return window.mercuryDesktop?.onOpenFindBarRequested?.(() => {
       handlersRef.current['view.findInPage']?.()
     })
   }, [])
 
   useEffect(() => {
-    const stopF12Shortcut = window.hermesDesktop?.onF12Shortcut?.(input => {
+    const stopF12Shortcut = window.mercuryDesktop?.onF12Shortcut?.(input => {
       const target = document.activeElement ?? document.body ?? document.documentElement
       target.dispatchEvent(
         new KeyboardEvent('keydown', {

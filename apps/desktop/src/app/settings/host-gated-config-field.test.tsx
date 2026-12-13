@@ -5,12 +5,12 @@ import { createElement, type ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { $apiRequestScope, setApiRequestConnection } from '@/api/client'
-import type * as Hermes from '@/hermes'
+import type * as Mercury from '@/mercury'
 import { queryClient as sharedQueryClient } from '@/lib/query-client'
 import { $connection } from '@/store/session'
-import type { StatusResponse, TerminalBackendInfo, TerminalBackendsResponse } from '@/types/hermes'
+import type { StatusResponse, TerminalBackendInfo, TerminalBackendsResponse } from '@/types/mercury'
 
-const DETAIL = 'Hermes runs inside a container with no Docker engine attached.'
+const DETAIL = 'Mercury runs inside a container with no Docker engine attached.'
 
 const row = (name: string, label: string, status: TerminalBackendInfo['status'], detail = ''): TerminalBackendInfo => ({
   active: name === 'local',
@@ -29,8 +29,8 @@ const mocks = vi.hoisted(() => ({
   getTerminalBackends: vi.fn<(...args: unknown[]) => Promise<TerminalBackendsResponse>>()
 }))
 
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof Hermes>()),
+vi.mock('@/mercury', async importOriginal => ({
+  ...(await importOriginal<typeof Mercury>()),
   getStatus: (...args: unknown[]) => mocks.getStatus(...args),
   getTerminalBackends: (...args: unknown[]) => mocks.getTerminalBackends(...args)
 }))
