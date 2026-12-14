@@ -36,7 +36,8 @@ git worktree add -q --detach "$WT" upstream-renamed
   git --git-dir="$OLDPWD/.git" archive "$REF" | tar -x
   python "$OLDPWD/$RENAME" --root .
   git add -A && git commit -qm "Upstream sync: NousResearch/hermes-agent @ $SHA (renamed)" || { echo "no changes"; exit 0; }
-  git -C "$OLDPWD" branch -f upstream-renamed HEAD
+  NEW=$(git rev-parse HEAD)
+  git -C "$OLDPWD" branch -f upstream-renamed "$NEW"
 )
 git merge upstream-renamed -m "Merge upstream NousResearch/hermes-agent @ $SHA" || {
   echo "Conflicts: resolve, run scripts/check + tests/mercury_users, then commit."; exit 1; }
