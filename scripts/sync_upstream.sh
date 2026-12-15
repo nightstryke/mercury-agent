@@ -23,7 +23,7 @@ trap 'git worktree remove --force "$WT" 2>/dev/null || true' EXIT
 if ! git rev-parse --verify -q upstream-renamed >/dev/null; then
   echo "bootstrapping upstream-renamed from $IMPORT"
   git worktree add -q -b upstream-renamed "$WT" "$IMPORT"
-  (cd "$WT" && python "$OLDPWD/$RENAME" --root . && git add -A && git commit -qm "Rename upstream snapshot cb129807 to Mercury")
+  (cd "$WT" && python "$OLDPWD/$RENAME" --root . && git add -Af && git commit -qm "Rename upstream snapshot cb129807 to Mercury")
   git worktree remove --force "$WT"; WT=$(mktemp -d)
   git merge -s ours -m "Mark bootstrap as merged" upstream-renamed   # base for future merges
 fi
@@ -35,7 +35,7 @@ git worktree add -q --detach "$WT" upstream-renamed
   git rm -rq --cached . && git clean -fdxq
   git --git-dir="$OLDPWD/.git" archive "$REF" | tar -x
   python "$OLDPWD/$RENAME" --root .
-  git add -A && git commit -qm "Upstream sync: NousResearch/hermes-agent @ $SHA (renamed)" || { echo "no changes"; exit 0; }
+  git add -Af && git commit -qm "Upstream sync: NousResearch/hermes-agent @ $SHA (renamed)" || { echo "no changes"; exit 0; }
   NEW=$(git rev-parse HEAD)
   git -C "$OLDPWD" branch -f upstream-renamed "$NEW"
 )
