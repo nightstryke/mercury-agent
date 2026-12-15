@@ -49,3 +49,6 @@ jobs:
         --lockfile=scripts/whatsapp-bridge/package-lock.json
       results-file-name: osv-results.sarif
       fail-on-vuln: false
+      # Code scanning is not enabled on this private repo, so the SARIF upload
+      # fails the job. Results stay in the run artifact; set true once enabled.
+      upload-sarif: false
