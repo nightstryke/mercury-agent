@@ -1,6 +1,6 @@
-# Self-contained Hermes TUI, compiled by the same recipe as pnpm.
-{ hermesNpmLib, ... }:
-hermesNpmLib.buildPnpmPackage {
+# Self-contained Mercury TUI, compiled by the same recipe as pnpm.
+{ mercuryNpmLib, ... }:
+mercuryNpmLib.buildPnpmPackage {
   dirs = [
     "ui-tui"
     "apps/shared"
@@ -19,8 +19,8 @@ hermesNpmLib.buildPnpmPackage {
 
   installPhase = ''
     runHook preInstall
-    mkdir -p $out/lib/hermes-tui
-    cp -r "$TMPDIR/tui-product/." $out/lib/hermes-tui/
+    mkdir -p $out/lib/mercury-tui
+    cp -r "$TMPDIR/tui-product/." $out/lib/mercury-tui/
     runHook postInstall
   '';
 }

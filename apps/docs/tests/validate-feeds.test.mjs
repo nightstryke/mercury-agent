@@ -33,7 +33,7 @@ const validFeeds = () => ({
   },
   'plugin-catalog.json': { entries: plugins.map(({ name, repo, sha }) => ({ name, repo, sha })), removed: [{ name: 'gone' }] },
   'plugin-stars.json': { fetched_at: fetchedAt, stars: { 'acme/alpha': 3 } },
-  'automation-blueprints-index.json': [{ key: 'digest', title: 'Digest', command: '/jobs add digest', appUrl: 'hermes://x' }],
+  'automation-blueprints-index.json': [{ key: 'digest', title: 'Digest', command: '/jobs add digest', appUrl: 'mercury://x' }],
   'model-catalog.json': { version: 1, providers: { openrouter: { models: [{ id: 'org/model' }] } } },
 });
 
@@ -72,7 +72,7 @@ const corruptions = {
 };
 
 function writeFeeds(t, mutate = () => {}) {
-  const dir = mkdtempSync(path.join(tmpdir(), 'hermes-feeds-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'mercury-feeds-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const feeds = validFeeds();
   const raw = mutate(feeds) ?? {};

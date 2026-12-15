@@ -1,4 +1,4 @@
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/mercury'
 import { normalizeSessionSource } from '@/lib/session-source'
 import { messagingTotalsKey } from '@/store/profile'
 

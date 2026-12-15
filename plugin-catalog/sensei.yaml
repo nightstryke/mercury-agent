@@ -6,7 +6,7 @@ description: "Sensei by SenseLab as a model provider: one model, Sensei, over th
 maintainer: raia-live
 tier: community
 category: models
-requires_hermes: ">=0.23.5"
+requires_mercury: ">=0.23.5"
 docs_url: https://github.com/raia-live/hermes-sensei-provider#readme
 version: "0.1.0"
 platforms: []

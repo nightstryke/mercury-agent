@@ -1,7 +1,7 @@
-"""Unified removal contract for every credential source Hermes reads from.
+"""Unified removal contract for every credential source Mercury reads from.
 
 Readers live in ``agent.credential_pool``; what is unified here is **removal**:
-``hermes auth remove <provider> <N>`` must make the entry stay gone across
+``mercury auth remove <provider> <N>`` must make the entry stay gone across
 ``load_pool()`` calls. Each source registers a ``RemovalStep`` whose
 ``remove_fn`` cleans the external state the source reads from, and the
 dispatcher suppresses ``(provider, source_id)`` in auth.json so the seeding
@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 EXTERNAL_LOGINS_NOT_ADOPTED_NOTICE = (
     "External CLI logins (Codex CLI, Claude Code) are not adopted: auth.adopt_external_logins is false. "
-    "Hermes uses only its own logins; run `hermes auth add <provider>` to add one."
+    "Mercury uses only its own logins; run `mercury auth add <provider>` to add one."
 )
 _notice_logged = False
 
@@ -32,13 +32,13 @@ _notice_logged = False
 def adopt_external_logins_enabled() -> bool:
     """``auth.adopt_external_logins`` (default True).
 
-    Codex and Claude OAuth refresh tokens are single-use and rotate, so once Hermes borrows a CLI's
+    Codex and Claude OAuth refresh tokens are single-use and rotate, so once Mercury borrows a CLI's
     token pair the two programs hold one token family and whichever refreshes first logs the other
-    out. When the user opts out, Hermes never reads or refreshes those files and says so once per
+    out. When the user opts out, Mercury never reads or refreshes those files and says so once per
     process (INFO) the first time it would have."""
     global _notice_logged
     try:
-        from hermes_cli.config import load_config_readonly
+        from mercury_cli.config import load_config_readonly
         auth_cfg = (load_config_readonly() or {}).get("auth")
     except Exception:
         return True
@@ -135,7 +135,7 @@ def _profile_removal_step(provider: str, source: str) -> Optional[RemovalStep]:
     sources, hints = claimed
 
     def remove_fn(provider: str, removed) -> RemovalResult:
-        from hermes_cli.auth import suppress_credential_source
+        from mercury_cli.auth import suppress_credential_source
         for variant in sources:
             suppress_credential_source(provider, variant)
         return RemovalResult(hints=list(hints))
@@ -144,8 +144,8 @@ def _profile_removal_step(provider: str, source: str) -> Optional[RemovalStep]:
 
 
 def _remove_env_source(provider: str, removed) -> RemovalResult:
-    """env:<VAR> — clear from ~/.hermes/.env; hint when the shell exports it."""
-    from hermes_cli.config import get_env_path, remove_env_value
+    """env:<VAR> — clear from ~/.mercury/.env; hint when the shell exports it."""
+    from mercury_cli.config import get_env_path, remove_env_value
 
     result = RemovalResult()
     env_var = removed.source[len("env:"):]
@@ -153,7 +153,7 @@ def _remove_env_source(provider: str, removed) -> RemovalResult:
         return result
 
     # Detect shell vs .env BEFORE remove_env_value pops os.environ. Read the
-    # .env as utf-8-sig like hermes_cli/config.py: a BOM-sensitive read would
+    # .env as utf-8-sig like mercury_cli/config.py: a BOM-sensitive read would
     # misreport a Notepad-edited .env var as a shell export.
     env_in_process = bool(os.getenv(env_var))
     env_in_dotenv = False
@@ -173,11 +173,11 @@ def _remove_env_source(provider: str, removed) -> RemovalResult:
     if env_in_process and not env_in_dotenv:
         result.hints.extend([
             f"Note: {env_var} is still set in your shell environment "
-            f"(not in ~/.hermes/.env).",
+            f"(not in ~/.mercury/.env).",
             "  Unset it there (shell profile, systemd EnvironmentFile, "
-            "launchd plist, etc.) or it will keep being visible to Hermes.",
-            f"  The pool entry is now suppressed — Hermes will ignore "
-            f"{env_var} until you run `hermes auth add {provider}`.",
+            "launchd plist, etc.) or it will keep being visible to Mercury.",
+            f"  The pool entry is now suppressed — Mercury will ignore "
+            f"{env_var} until you run `mercury auth add {provider}`.",
         ])
     else:
         result.hints.append(
@@ -187,16 +187,16 @@ def _remove_env_source(provider: str, removed) -> RemovalResult:
     return result
 
 
-def _remove_hermes_pkce(provider: str, removed) -> RemovalResult:
-    """~/.hermes/.anthropic_oauth.json is ours — delete it outright."""
-    from hermes_constants import get_hermes_home
+def _remove_mercury_pkce(provider: str, removed) -> RemovalResult:
+    """~/.mercury/.anthropic_oauth.json is ours — delete it outright."""
+    from mercury_constants import get_mercury_home
 
     result = RemovalResult()
-    oauth_file = get_hermes_home() / ".anthropic_oauth.json"
+    oauth_file = get_mercury_home() / ".anthropic_oauth.json"
     if oauth_file.exists():
         try:
             oauth_file.unlink()
-            result.cleaned.append("Cleared Hermes Anthropic OAuth credentials")
+            result.cleaned.append("Cleared Mercury Anthropic OAuth credentials")
         except OSError as exc:
             result.hints.append(f"Could not delete {oauth_file}: {exc}")
     return result
@@ -208,7 +208,7 @@ def _remove_auth_store_oauth(provider: str, removed) -> RemovalResult:
     Suppression by the dispatcher is still required — otherwise
     ``_seed_from_singletons`` re-seeds from any path that rewrites the block.
     """
-    from hermes_cli.auth import _auth_store_lock, _load_auth_store, _save_auth_store
+    from mercury_cli.auth import _auth_store_lock, _load_auth_store, _save_auth_store
 
     result = RemovalResult()
     with _auth_store_lock():
@@ -224,7 +224,7 @@ def _remove_auth_store_oauth(provider: str, removed) -> RemovalResult:
 def _remove_xai_oauth_device_code(provider: str, removed) -> RemovalResult:
     result = _remove_auth_store_oauth(provider, removed)
     result.hints.append(
-        "Run `hermes model` → xAI Grok OAuth (SuperGrok / Premium+) to re-authenticate if needed."
+        "Run `mercury model` → xAI Grok OAuth (SuperGrok / Premium+) to re-authenticate if needed."
     )
     return result
 
@@ -235,14 +235,14 @@ def _remove_codex_device_code(provider: str, removed) -> RemovalResult:
     Suppress the canonical ``device_code`` key — not just ``removed.source`` —
     so a ``manual:device_code`` removal still blocks the re-seed path.
     """
-    from hermes_cli.auth import suppress_credential_source
+    from mercury_cli.auth import suppress_credential_source
 
     result = _remove_auth_store_oauth(provider, removed)
     suppress_credential_source(provider, "device_code")
     result.hints.extend([
         "Suppressed openai-codex device_code source — it will not be re-seeded.",
         "Note: Codex CLI credentials still live in ~/.codex/auth.json",
-        "Run `hermes auth add openai-codex` to re-enable if needed.",
+        "Run `mercury auth add openai-codex` to re-enable if needed.",
     ])
     return result
 
@@ -270,14 +270,14 @@ _REGISTRY: list[RemovalStep] = [
         remove_fn=_suppress_only(
             "Suppressed claude_code credential — it will not be re-seeded.",
             "Note: Claude Code credentials still live in ~/.claude/.credentials.json",
-            "Run `hermes auth add anthropic` to re-enable if needed.",
+            "Run `mercury auth add anthropic` to re-enable if needed.",
         ),
         description="~/.claude/.credentials.json",
     ),
     RemovalStep(
-        provider="anthropic", source_id="hermes_pkce",
-        remove_fn=_remove_hermes_pkce,
-        description="~/.hermes/.anthropic_oauth.json",
+        provider="anthropic", source_id="mercury_pkce",
+        remove_fn=_remove_mercury_pkce,
+        description="~/.mercury/.anthropic_oauth.json",
     ),
     RemovalStep(
         provider="nous", source_id="device_code",
@@ -300,7 +300,7 @@ _REGISTRY: list[RemovalStep] = [
         remove_fn=_suppress_only(
             "Suppressed qwen-cli credential — it will not be re-seeded.",
             "Note: Qwen CLI credentials still live in ~/.qwen/oauth_creds.json",
-            "Run `hermes auth add qwen-oauth` to re-enable if needed.",
+            "Run `mercury auth add qwen-oauth` to re-enable if needed.",
         ),
         description="~/.qwen/oauth_creds.json",
     ),

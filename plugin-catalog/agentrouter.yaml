@@ -12,4 +12,4 @@ capabilities:
   provides_hooks: []
   provides_middleware: []
   requires_env: []
-requires_hermes: ">=0.21.6"
+requires_mercury: ">=0.21.6"

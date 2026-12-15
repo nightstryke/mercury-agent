@@ -9,10 +9,10 @@
 import { atom } from 'nanostores'
 
 import { type ResolvedOwner, resolveOwnerNow } from '@/api/client'
-import { cancelHermesUpdate, getUpdateActiveWork } from '@/hermes'
+import { cancelMercuryUpdate, getUpdateActiveWork } from '@/mercury'
 import { isMissingRestEndpoint } from '@/lib/gateway-rpc'
 import { $connection } from '@/store/session'
-import type { ActionStatusResponse, UpdateActiveWorkUnit } from '@/types/hermes'
+import type { ActionStatusResponse, UpdateActiveWorkUnit } from '@/types/mercury'
 
 export type BackendUpdateOwnerMode = 'local' | 'remote' | null
 
@@ -334,7 +334,7 @@ export function hasCancelledActionMarker(lines: readonly string[] | undefined, a
     return false
   }
 
-  return lines.some(line => line.includes('=== hermes-update cancelled ') && line.includes(` ${actionId} ===`))
+  return lines.some(line => line.includes('=== mercury-update cancelled ') && line.includes(` ${actionId} ===`))
 }
 
 export function hasObservedBackendCancel(
@@ -393,7 +393,7 @@ export function requestCancelBackendUpdate(
 
   const run: Promise<CancelBackendUpdateResult> = (async () => {
     try {
-      const response = await cancelHermesUpdate(
+      const response = await cancelMercuryUpdate(
         targetOwner || targetActionId ? { owner: targetOwner, actionId: targetActionId } : undefined
       )
 

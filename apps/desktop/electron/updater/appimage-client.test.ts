@@ -122,7 +122,7 @@ describe('AppImage client wiring', () => {
 })
 
 describe('relaunchUpdatedAppImage', () => {
-  const mount = '/tmp/.mount_HermesAb12'
+  const mount = '/tmp/.mount_MercuryAb12'
 
   function launch(env: NodeJS.ProcessEnv) {
     const dir: string = fs.mkdtempSync(path.join(os.tmpdir(), 'appimage-relaunch-'))
@@ -131,8 +131,8 @@ describe('relaunchUpdatedAppImage', () => {
     const spawn = vi.fn() as unknown as RelaunchHost['spawn']
 
     relaunchUpdatedAppImage(target, env, {
-      argv: [`${mount}/hermes`, '--no-sandbox', '--remote-debugging-port=9222', 'hermes://open'],
-      execPath: `${mount}/hermes`,
+      argv: [`${mount}/mercury`, '--no-sandbox', '--remote-debugging-port=9222', 'mercury://open'],
+      execPath: `${mount}/mercury`,
       spawn
     })
 
@@ -145,18 +145,18 @@ describe('relaunchUpdatedAppImage', () => {
       APPDIR: mount,
       PATH: `${mount}/usr/bin:/usr/bin`,
       LD_LIBRARY_PATH: `${mount}/usr/lib`,
-      HERMES_DESKTOP_READY_FD: '5',
+      MERCURY_DESKTOP_READY_FD: '5',
       APPIMAGE_SILENT_INSTALL: 'true'
     })
 
     expect(spawn).toHaveBeenCalledTimes(1)
     const [file, args, env] = spawn.mock.calls[0]
     expect(file).toBe(target)
-    expect(args).toEqual(['--no-sandbox', 'hermes://open'])
+    expect(args).toEqual(['--no-sandbox', 'mercury://open'])
     expect(env).toMatchObject({ PATH: '/usr/bin', APPIMAGE_SILENT_INSTALL: 'true' })
     expect(env).not.toHaveProperty('APPDIR')
     expect(env).not.toHaveProperty('LD_LIBRARY_PATH')
-    expect(env).not.toHaveProperty('HERMES_DESKTOP_READY_FD')
+    expect(env).not.toHaveProperty('MERCURY_DESKTOP_READY_FD')
     expect(env).not.toHaveProperty('APPIMAGE_EXTRACT_AND_RUN')
   })
 
@@ -170,11 +170,11 @@ describe('relaunchUpdatedAppImage', () => {
     const spawn = vi.fn() as unknown as RelaunchHost['spawn']
     expect(() =>
       relaunchUpdatedAppImage(
-        '/nonexistent/Hermes.AppImage',
+        '/nonexistent/Mercury.AppImage',
         { APPIMAGE: IMAGE, APPDIR: mount },
         {
           argv: [],
-          execPath: `${mount}/hermes`,
+          execPath: `${mount}/mercury`,
           spawn
         }
       )

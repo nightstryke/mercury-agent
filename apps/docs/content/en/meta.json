@@ -1,5 +1,5 @@
 {
-  "title": "Hermes Agent",
+  "title": "Mercury Agent",
   "pages": [
     "user-stories",
     "external:[Browse the Marketplace](https://hermesagent.com/marketplace)",
@@ -11,6 +11,6 @@
     "guides",
     "developer-guide",
     "reference",
-    "external:[Compare Hermes Agent](https://hermesagent.com/compare)"
+    "external:[Compare Mercury Agent](https://hermesagent.com/compare)"
   ]
 }

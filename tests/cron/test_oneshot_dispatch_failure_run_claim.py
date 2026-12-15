@@ -27,14 +27,14 @@ from cron.jobs import clear_run_claim
 
 @pytest.fixture
 def cron_store(tmp_path, monkeypatch):
-    hermes_home = tmp_path / ".hermes"
-    (hermes_home / "cron").mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-    monkeypatch.setattr(jobs_mod, "HERMES_DIR", hermes_home)
-    monkeypatch.setattr(jobs_mod, "CRON_DIR", hermes_home / "cron")
-    monkeypatch.setattr(jobs_mod, "JOBS_FILE", hermes_home / "cron" / "jobs.json")
-    monkeypatch.setattr(jobs_mod, "OUTPUT_DIR", hermes_home / "cron" / "output")
-    return hermes_home
+    mercury_home = tmp_path / ".mercury"
+    (mercury_home / "cron").mkdir(parents=True)
+    monkeypatch.setenv("MERCURY_HOME", str(mercury_home))
+    monkeypatch.setattr(jobs_mod, "MERCURY_DIR", mercury_home)
+    monkeypatch.setattr(jobs_mod, "CRON_DIR", mercury_home / "cron")
+    monkeypatch.setattr(jobs_mod, "JOBS_FILE", mercury_home / "cron" / "jobs.json")
+    monkeypatch.setattr(jobs_mod, "OUTPUT_DIR", mercury_home / "cron" / "output")
+    return mercury_home
 
 def _make_oneshot(claimed: bool = True) -> dict:
     job = jobs_mod.create_job(prompt="remind me", schedule="in 30m")

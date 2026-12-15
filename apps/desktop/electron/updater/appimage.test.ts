@@ -148,7 +148,7 @@ describe('appImageReplaceable', () => {
     const dir: string = fs.mkdtempSync(path.join(os.tmpdir(), 'appimage-dir-'))
 
     try {
-      const image: string = path.join(dir, 'Hermes.AppImage')
+      const image: string = path.join(dir, 'Mercury.AppImage')
       fs.writeFileSync(image, '')
       fs.chmodSync(image, 0o555)
       expect(appImageReplaceable(image)).toBe(true)

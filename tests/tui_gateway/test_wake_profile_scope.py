@@ -6,7 +6,7 @@ setup and config, so a correctly configured served profile was refused as missin
 
 import pytest
 
-from hermes_constants import get_hermes_home
+from mercury_constants import get_mercury_home
 
 
 @pytest.fixture
@@ -16,8 +16,8 @@ def served(tmp_path, monkeypatch):
     launch, worker = tmp_path / "launch", tmp_path / "profiles" / "b"
     launch.mkdir()
     worker.mkdir(parents=True)
-    monkeypatch.setattr(server, "_hermes_home", launch)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setattr(server, "_mercury_home", launch)
+    monkeypatch.setenv("MERCURY_HOME", str(launch))
     monkeypatch.setattr(server, "_profile_home", lambda name: worker if name == "b" else None)
     return launch, worker
 
@@ -33,8 +33,8 @@ def test_wake_readiness_is_the_served_profiles(served, monkeypatch):
     _launch, worker = served
 
     def requirements(cfg):
-        ready = get_hermes_home() == worker
-        return {"available": ready, "phrase": "hey hermes", "provider": "openwakeword", "capture": "client",
+        ready = get_mercury_home() == worker
+        return {"available": ready, "phrase": "hey mercury", "provider": "openwakeword", "capture": "client",
                 "hint": "" if ready else "Wake word needs speech-to-text and text-to-speech configured"}
     monkeypatch.setattr(listener, "check_wake_word_requirements", requirements)
     monkeypatch.setattr(listener, "load_wake_word_config", lambda: {"enabled": True})
@@ -73,7 +73,7 @@ def test_owner_gated_wake_rpcs_run_in_the_served_profile(served, monkeypatch, me
     seen = []
 
     def record(**_kwargs):
-        seen.append(get_hermes_home())
+        seen.append(get_mercury_home())
         return True
     monkeypatch.setattr(listener, listener_fn, record)
 

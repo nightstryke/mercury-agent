@@ -605,7 +605,7 @@ def test_ranged_download_falls_back_to_single_stream_after_part_read_timeout(tmp
         r2.download_object(
             {"access_key_id": AKID, "secret_key": SECRET},
             f"http://127.0.0.1:{port}",
-            "hermes-releases",
+            "mercury-releases",
             key,
             signed_target,
             NOW,

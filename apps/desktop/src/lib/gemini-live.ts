@@ -18,15 +18,15 @@ import { openTalkOverTap, TalkOverHold, type TalkOverTap } from './voice-talk-ov
 
 /**
  * Gemini Live voice chat: full-duplex native-audio voice frontend over the
- * Gemini Live WebSocket API that DELEGATES real work to Hermes.
+ * Gemini Live WebSocket API that DELEGATES real work to Mercury.
  *
- * The Hermes gateway mints a short-lived single-use ephemeral token via
+ * The Mercury gateway mints a short-lived single-use ephemeral token via
  * `POST /api/audio/voice-live/session` (engine `gemini-live`; prewarmed by
  * `voice-live-grant.ts`) (the user's Gemini API key never
  * reaches the renderer). This module owns the transport only: 16 kHz PCM16
  * microphone capture (AudioWorklet with ScriptProcessorNode fallback + linear
  * resampling), 24 kHz PCM16 playback with immediate barge-in flush, tool-call
- * delegation (`ask_hermes`, `steer_hermes`, `cancel_hermes`), quiet-moment
+ * delegation (`ask_mercury`, `steer_mercury`, `cancel_mercury`), quiet-moment
  * update scheduling, deferred `goAway` rotation, session resumption, and
  * pre-first-audio quota fallback.
  */
@@ -44,10 +44,10 @@ const NOTICE_USER_WAIT_MAX_MS = 8_000
 const NOTICE_REPLY_START_MAX_MS = 3_000
 const APPEND_CHAR_LIMIT = 1_400
 const FALLBACK_MODEL = 'gemini-2.5-flash-native-audio-latest'
-const MIC_WORKLET_NAME = 'hermes-gemini-mic-capture'
+const MIC_WORKLET_NAME = 'mercury-gemini-mic-capture'
 
 const MIC_WORKLET_SOURCE = `
-class HermesGeminiMicCapture extends AudioWorkletProcessor {
+class MercuryGeminiMicCapture extends AudioWorkletProcessor {
   constructor() {
     super();
     this._buffer = new Float32Array(${MIC_CHUNK_SAMPLES});
@@ -72,7 +72,7 @@ class HermesGeminiMicCapture extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('${MIC_WORKLET_NAME}', HermesGeminiMicCapture);
+registerProcessor('${MIC_WORKLET_NAME}', MercuryGeminiMicCapture);
 `
 
 type GeminiPhase = 'idle' | 'connecting' | 'live' | 'reconnecting' | 'closed'
@@ -127,7 +127,7 @@ interface GeminiServerFrame {
 interface PendingNotice {
   text: string
   ignoreUserBusy: boolean
-  /** What Gemini says for it reads out text Hermes handed over (its answer). */
+  /** What Gemini says for it reads out text Mercury handed over (its answer). */
   relayed?: boolean
   /** Background context (`clientContent`, `turnComplete: false`): read later, never spoken on arrival. */
   silent: boolean
@@ -141,7 +141,7 @@ interface CloseClassification {
 
 const STALE_RESULT_NOTE =
   "Stop reading that result: it was produced before the user's latest change and does not include it. " +
-  'Never say it was updated. The updated result follows when Hermes finishes.'
+  'Never say it was updated. The updated result follows when Mercury finishes.'
 
 function classifyClose(code?: number, rawReason?: string): CloseClassification {
   const reason = (rawReason ?? '').trim()
@@ -248,7 +248,7 @@ export class GeminiLiveSession implements VoiceLiveTransport {
 
   // Transcript & tool cancellations
   private transcript: LiveTranscriptFragment[] = []
-  /** The model turn in progress answers a relayed notice: it reads out Hermes' text. */
+  /** The model turn in progress answers a relayed notice: it reads out Mercury' text. */
   private relaying = false
   /** The relayed reply's turn is complete but its scheduled audio is still playing. */
   private relayPlaying = false
@@ -979,7 +979,7 @@ export class GeminiLiveSession implements VoiceLiveTransport {
 
   // Hand-off receipts are SILENT: the model already said its short acknowledgement, and the
   // default WHEN_IDLE scheduling makes it take an extra turn on the receipt itself, which it fills
-  // with a spoken "<no speech>" token or an invented answer before Hermes' result arrives.
+  // with a spoken "<no speech>" token or an invented answer before Mercury' result arrives.
   private handleToolCalls(calls: GeminiFunctionCall[]): void {
     for (const call of calls) {
       const callId = call.id ?? this.nextDelegationId()
@@ -991,7 +991,7 @@ export class GeminiLiveSession implements VoiceLiveTransport {
 
       const args = call.args ?? {}
 
-      if (call.name === 'ask_hermes') {
+      if (call.name === 'ask_mercury') {
         const request = typeof args.request === 'string' ? args.request.trim() : undefined
         this.activeDelegationId = callId
         this.send({
@@ -1006,7 +1006,7 @@ export class GeminiLiveSession implements VoiceLiveTransport {
         continue
       }
 
-      if (call.name === 'steer_hermes') {
+      if (call.name === 'steer_mercury') {
         const message =
           typeof args.message === 'string'
             ? args.message.trim()
@@ -1026,7 +1026,7 @@ export class GeminiLiveSession implements VoiceLiveTransport {
         continue
       }
 
-      if (call.name === 'cancel_hermes') {
+      if (call.name === 'cancel_mercury') {
         const delegationId = this.activeDelegationId ?? callId
         this.activeDelegationId = null
         this.send({
@@ -1420,7 +1420,7 @@ export class GeminiLiveSession implements VoiceLiveTransport {
     }
   }
 
-  /** The close of a long answer, in Gemini's words but restating Hermes' answer. */
+  /** The close of a long answer, in Gemini's words but restating Mercury' answer. */
   wrapUp(_delegationId: null | string, fullAnswer: string, remainingItems: number): void {
     const text = wrapUpInstruction(fullAnswer, remainingItems).replace(/\s+/g, ' ').trim().slice(0, APPEND_CHAR_LIMIT)
 

@@ -6,7 +6,7 @@ description: "Lets the agent search and read mail archives on this machine witho
 maintainer: nftpoetrist
 tier: community
 category: tools
-requires_hermes: ">=0.23.4"
+requires_mercury: ">=0.23.4"
 version: "0.1.0"
 docs_url: https://github.com/nftpoetrist/hermes-offline-mail#readme
 readme: true

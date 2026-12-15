@@ -9,8 +9,8 @@ from terminal_backends import local
 
 
 def _filter_script(body: str):
-    from hermes_constants import get_hermes_home
-    scripts = get_hermes_home() / "scripts"
+    from mercury_constants import get_mercury_home
+    scripts = get_mercury_home() / "scripts"
     scripts.mkdir(parents=True, exist_ok=True)
     filt = scripts / "filter.sh"
     filt.write_text(body, encoding="utf-8")

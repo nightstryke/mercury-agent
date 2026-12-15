@@ -359,7 +359,7 @@ def test_ack_refuses_a_rerun_before_any_request(tmp_path, capsys, attempt):
 
 
 INVALID_INPUTS = [
-    ("GITHUB_REPOSITORY", "someone/hermes-agent"), ("GITHUB_REPOSITORY", None),
+    ("GITHUB_REPOSITORY", "someone/mercury-agent"), ("GITHUB_REPOSITORY", None),
     ("PR", "0"), ("PR", "01"), ("PR", "12345678"), ("PR", "1a"), ("PR", None),
     ("REQUESTER_LOGIN", "a--b"), ("REQUESTER_LOGIN", "dependabot[bot]"), ("REQUESTER_LOGIN", ""),
     ("REQUESTER_LOGIN", None),

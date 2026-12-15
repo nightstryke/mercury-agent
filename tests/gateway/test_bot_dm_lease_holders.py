@@ -27,13 +27,13 @@ async def owner(tmp_path, monkeypatch):
     from gateway.session import SessionStore
     from gateway.session_authority import initialize_session_authority
     from gateway.session_controls import AuthorityConnection
-    from hermes_cli import gateway_runtime
-    from hermes_cli.active_sessions import release_active_session
-    from hermes_cli.gateway_client import rpc_error
+    from mercury_cli import gateway_runtime
+    from mercury_cli.active_sessions import release_active_session
+    from mercury_cli.gateway_client import rpc_error
     from tests.fixtures.storage_seed import seed_session
     from bots import dm_delivery as bot_mode_dm, live_delivery as bot_live_delivery
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('MERCURY_HOME', str(tmp_path))
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {'platform_toolsets': {'cli': []}})
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
     db = store.persistence
@@ -84,7 +84,7 @@ async def owner(tmp_path, monkeypatch):
 
 async def _send(owner, text):
     from bots import dm_delivery as bot_mode_dm
-    raw = await asyncio.to_thread(bot_mode_dm._start_delivery, ['hermes', '-p', 'default'], text, '@default',
+    raw = await asyncio.to_thread(bot_mode_dm._start_delivery, ['mercury', '-p', 'default'], text, '@default',
                                   stdin_file=False, task_id=None, agent=None, profile_home=owner.home)
     return json.loads(raw)
 
@@ -165,8 +165,8 @@ async def test_a_dm_during_that_panes_turn_is_a_definite_no_send_then_adopts(own
 
 @pytest.mark.asyncio
 async def test_a_live_classic_cli_lease_refuses_and_is_named(owner):
-    from hermes_cli.active_sessions import try_acquire_active_session
-    # cli.py HermesCLI._claim_active_session: untracked, no authority marker.
+    from mercury_cli.active_sessions import try_acquire_active_session
+    # cli.py MercuryCLI._claim_active_session: untracked, no authority marker.
     lease, refusal = try_acquire_active_session(session_id=CHAT, surface='cli', config={},
         registry_home=owner.home, metadata={'live_session_id': CHAT})
     assert lease is not None, refusal

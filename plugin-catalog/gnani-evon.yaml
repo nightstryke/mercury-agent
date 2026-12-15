@@ -6,13 +6,13 @@ subdir: gnani-evon
 sha: 52eea49cda0e055aa98bbdde532c81ec9369ae99
 version: "0.2.0"
 description: >-
-  Gnani Evon v3.5 text generation, reasoning and function calling through Hermes.
+  Gnani Evon v3.5 text generation, reasoning and function calling through Mercury.
   Community integration. Conversation text, offered tool schemas and tool results go
   to api.vachana.ai using the active profile's LLM-enabled Gnani credential.
 maintainer: ANAMASGARD
 tier: community
 category: models
-requires_hermes: ">=0.23.2"
+requires_mercury: ">=0.23.2"
 docs_url: https://github.com/ANAMASGARD/hermes-gnani#install-and-select-evon
 platforms: []
 capabilities:

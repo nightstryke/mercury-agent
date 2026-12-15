@@ -11,13 +11,13 @@ test('the package update pauses its gateways after the app backends stop, and a 
   const events: string[] = []
 
   const run = (async (python: string, module: string, options: { args?: readonly string[]; env?: NodeJS.ProcessEnv; waitForExit?: boolean }) => {
-    events.push(`${module} ${(options.args ?? []).join(' ')} home=${options.env?.HERMES_HOME} wait=${options.waitForExit}`)
+    events.push(`${module} ${(options.args ?? []).join(' ')} home=${options.env?.MERCURY_HOME} wait=${options.waitForExit}`)
 
     return { code: 0, stdout: '{"gateways": []}' }
   }) as unknown as typeof runAppInstallerChecker
 
   const handoff = packageUpdateGateways({
-    python: 'python.exe', pythonPath: 'payload', env: {}, hermesHome: 'C:\\Users\\me\\.hermes', ownerPid: 77,
+    python: 'python.exe', pythonPath: 'payload', env: {}, mercuryHome: 'C:\\Users\\me\\.mercury', ownerPid: 77,
     log: () => {}, run, record: 'C:\\Temp\\pause.json',
     teardown: () => { events.push('teardown') },
     restore: async () => { events.push('restore') }
@@ -28,8 +28,8 @@ test('the package update pauses its gateways after the app backends stop, and a 
 
   assert.deepEqual(events, [
     'teardown',
-    'hermes_cli.windows_package_update_gateways pause --owner-pid 77 --record C:\\Temp\\pause.json home=C:\\Users\\me\\.hermes wait=true',
-    'hermes_cli.windows_package_update_gateways cancel --record C:\\Temp\\pause.json home=C:\\Users\\me\\.hermes wait=true',
+    'mercury_cli.windows_package_update_gateways pause --owner-pid 77 --record C:\\Temp\\pause.json home=C:\\Users\\me\\.mercury wait=true',
+    'mercury_cli.windows_package_update_gateways cancel --record C:\\Temp\\pause.json home=C:\\Users\\me\\.mercury wait=true',
     'restore'
   ])
 })
@@ -46,7 +46,7 @@ test('each quitting app names its own pause record, so concurrent installs never
 
   for (const ownerPid of [77, 78]) {
     await packageUpdateGateways({
-      python: 'python.exe', pythonPath: 'payload', env: {}, hermesHome: 'home', ownerPid,
+      python: 'python.exe', pythonPath: 'payload', env: {}, mercuryHome: 'home', ownerPid,
       log: () => {}, run, teardown: () => {}, restore: async () => {}
     }).teardown()
   }

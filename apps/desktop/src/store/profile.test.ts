@@ -1,8 +1,8 @@
 import { atom } from 'nanostores'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { HermesConnection } from '@/global'
-import type { ProfileInfo } from '@/types/hermes'
+import type { MercuryConnection } from '@/global'
+import type { ProfileInfo } from '@/types/mercury'
 
 // Keep profile.ts's side-effecting imports inert: the gateway socket layer and
 // the REST query client must not run for real in a unit test.
@@ -25,7 +25,7 @@ vi.mock('@/store/gateway', () => ({
   openGatewayForAgent,
   openGatewayForProfile
 }))
-vi.mock('@/hermes', () => ({
+vi.mock('@/mercury', () => ({
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   setApiRequestProfile: vi.fn()
 }))
@@ -52,25 +52,25 @@ const { $connectionsRegistry } = await import('@/store/connection-registry-state
 
 const { $connection } = await import('./session')
 const { invalidateProfileScopedQueries } = await import('@/lib/query-client')
-const { getProfiles } = await import('@/hermes')
+const { getProfiles } = await import('@/mercury')
 
 const profile = (name: string, isDefault = false): ProfileInfo => ({
   has_env: false,
   is_default: isDefault,
   model: null,
   name,
-  path: `/tmp/hermes/${name}`,
+  path: `/tmp/mercury/${name}`,
   provider: null,
   skill_count: 0
 })
 
-const remoteConn = (over: Partial<HermesConnection> = {}): HermesConnection =>
-  ({ baseUrl: 'https://hermes-roy.tail.ts.net', mode: 'remote', profile: 'vps-remote', ...over }) as HermesConnection
+const remoteConn = (over: Partial<MercuryConnection> = {}): MercuryConnection =>
+  ({ baseUrl: 'https://hermes-roy.tail.ts.net', mode: 'remote', profile: 'vps-remote', ...over }) as MercuryConnection
 
-const localConn = (over: Partial<HermesConnection> = {}): HermesConnection =>
-  ({ baseUrl: '', mode: 'local', profile: 'default', ...over }) as HermesConnection
+const localConn = (over: Partial<MercuryConnection> = {}): MercuryConnection =>
+  ({ baseUrl: '', mode: 'local', profile: 'default', ...over }) as MercuryConnection
 
-const getConnection = vi.fn<(profile?: string | null) => Promise<HermesConnection>>()
+const getConnection = vi.fn<(profile?: string | null) => Promise<MercuryConnection>>()
 
 beforeEach(() => {
   getConnection.mockReset()
@@ -80,7 +80,7 @@ beforeEach(() => {
   $activeGatewayProfile.set('default')
   $connection.set(localConn())
   $profiles.set([])
-  vi.stubGlobal('window', { hermesDesktop: { getConnection } })
+  vi.stubGlobal('window', { mercuryDesktop: { getConnection } })
   vi.mocked(invalidateProfileScopedQueries).mockClear()
   resetStarmapGraph.mockClear()
 })
@@ -90,9 +90,9 @@ afterEach(() => {
   $connection.set(null)
 })
 
-it('labels the untouched default profile as Hermes without changing its id', () => {
-  expect(profileLabel({ name: 'default' })).toBe('Hermes')
-  expect(profileLabel({ display_name: '   ', name: 'default' })).toBe('Hermes')
+it('labels the untouched default profile as Mercury without changing its id', () => {
+  expect(profileLabel({ name: 'default' })).toBe('Mercury')
+  expect(profileLabel({ display_name: '   ', name: 'default' })).toBe('Mercury')
   expect(profileLabel({ display_name: 'Home', name: 'default' })).toBe('Home')
   expect(profileLabel({ name: 'research' })).toBe('research')
 })

@@ -8,13 +8,13 @@ import {
   reconnectBackoffDelayMs,
   registryBackendScopeKey,
   type ServerRequest
-} from '@hermes/shared'
+} from '@mercury/shared'
 import { batch } from 'nanostores'
 
 import { canonicalOwnerProfile } from '@/api/canonical-protocol'
 import { type GatewayDialTarget, setConnectionAnswering } from '@/api/client'
-import type { HermesConnection } from '@/global'
-import { HermesGateway } from '@/hermes'
+import type { MercuryConnection } from '@/global'
+import { MercuryGateway } from '@/mercury'
 import { translateNow } from '@/i18n'
 import { isMissingRpcMethod } from '@/lib/gateway-rpc'
 import { traceIdentityChange } from '@/lib/identity-trace'
@@ -94,7 +94,7 @@ export { useGatewayActivationEpoch } from '@/store/gateway-activation-epoch'
 // only ever have the primary, so their path is byte-for-byte unchanged.
 
 // Dial intent callers attach to a user-initiated open. The canonical
-// `hermes gateway ensure` path has no local slot pool, so the hint changes
+// `mercury gateway ensure` path has no local slot pool, so the hint changes
 // nothing about the dial itself; it survives as the option shape the SDK,
 // Settings scopes and session creation pass so an explicit user gesture stays
 // distinguishable from ambient hydration at the call site.
@@ -133,7 +133,7 @@ export function activeGatewayProfileKey(): string {
 export function gatewayRouteState(
   connectionId: null | string,
   profile: string
-): { gateway: HermesGateway | null; key: string; open: boolean } {
+): { gateway: MercuryGateway | null; key: string; open: boolean } {
   const key = normKey(profile)
   const scope = registryBackendScopeKey(connectionId, key)
   const onPrimary = key === g.primaryProfile && (scope === key || isPrimaryRegistryRoute(connectionId, key))
@@ -198,7 +198,7 @@ function primaryConnectionId(): null | string {
 // to the primary the route was resolved against.
 const primaryIdentity = (): PrimaryIdentity => ({ connectionId: primaryConnectionId(), gateway: g.primaryGateway })
 
-export function setPrimaryGateway(gateway: HermesGateway | null, profile = 'default'): void {
+export function setPrimaryGateway(gateway: MercuryGateway | null, profile = 'default'): void {
   const next = normKey(profile)
 
   if (g.primaryGateway !== gateway) {
@@ -288,7 +288,7 @@ async function requestOnPrimaryGateway<T>(
   const gateway = g.primaryGateway
 
   if (!gateway || !isOpen(gateway)) {
-    throw new Error('Hermes gateway unavailable')
+    throw new Error('Mercury gateway unavailable')
   }
 
   return timeoutMs === undefined && signal === undefined
@@ -310,7 +310,7 @@ export function gatewayActivationEpoch(): number {
   return Number.isFinite($gatewayActivationEpoch.get()) ? $gatewayActivationEpoch.get() : 0
 }
 
-export function activeGateway(): HermesGateway | null {
+export function activeGateway(): MercuryGateway | null {
   if (g.activeKey === g.primaryProfile) {
     return g.primaryGateway
   }
@@ -469,7 +469,7 @@ function applyActive(profile: string, activationEpoch: number, shownProfile?: st
 function activateSharedPrimary(
   activationEpoch: number,
   shownProfile: string,
-  connection: HermesConnection | null
+  connection: MercuryConnection | null
 ): boolean {
   let activated = false
 
@@ -485,7 +485,7 @@ function activateSharedPrimary(
 }
 
 async function openSecondary(entry: Secondary, wake = false): Promise<void> {
-  const desktop = window.hermesDesktop
+  const desktop = window.mercuryDesktop
 
   const reauthError = g.reauthFailures.get(entry.scope)?.error
 
@@ -784,7 +784,7 @@ async function reconnectSecondary(entry: Secondary, wake = false): Promise<void>
 
 function createSecondary(profile: string, connectionId: null | string = null): Secondary {
   // Stall probe reads the forced-wake probe's work signal (#95327); `entry` is set before it runs.
-  const gateway = new HermesGateway({ dialTarget: () => secondaryDialTarget(entry), workingSessionCount: () => secondaryWorkCount(entry) })
+  const gateway = new MercuryGateway({ dialTarget: () => secondaryDialTarget(entry), workingSessionCount: () => secondaryWorkCount(entry) })
   const scope = registryBackendScopeKey(connectionId, profile)
 
   const entry: Secondary = {
@@ -865,7 +865,7 @@ async function gatewayForProfile(
   profile: string,
   leaseRequest = false,
   spawnPriority: SpawnPriority = 'background'
-): Promise<{ gateway: HermesGateway | null; key: string; release: () => void; scopeProfile: boolean }> {
+): Promise<{ gateway: MercuryGateway | null; key: string; release: () => void; scopeProfile: boolean }> {
   const key = normKey(profile)
   const noRelease = () => undefined
 
@@ -964,7 +964,7 @@ export async function requestGatewayForProfile<T>(
 
   try {
     if (!route.gateway) {
-      throw new Error(`Hermes gateway unavailable for profile "${route.key}"`)
+      throw new Error(`Mercury gateway unavailable for profile "${route.key}"`)
     }
 
     const routedParams = route.scopeProfile ? { ...params, profile: route.key } : params
@@ -1057,8 +1057,8 @@ export async function requestGatewayForAgent<T>(
 
   traceAgentRoute(scope, 'secondary')
 
-  if (!window.hermesDesktop?.getConnectionFor) {
-    throw new Error('This Desktop build cannot dial registry connections. Update Hermes Desktop.')
+  if (!window.mercuryDesktop?.getConnectionFor) {
+    throw new Error('This Desktop build cannot dial registry connections. Update Mercury Desktop.')
   }
 
   const entry = g.secondaries.get(scope) ?? createSecondary(key, connectionId)
@@ -1277,7 +1277,7 @@ export async function retainGatewayForAgent(
     return () => undefined
   }
 
-  if (!window.hermesDesktop?.getConnectionFor) {
+  if (!window.mercuryDesktop?.getConnectionFor) {
     // No registry dialing in this build — nothing to hold; the request path
     // will throw its own actionable error.
     return () => undefined
@@ -1511,14 +1511,14 @@ export async function openGatewayForAgent(
 
   if (await ridesPrimaryBackend(connectionId, profile)) {
     if (!isOpen(g.primaryGateway)) {
-      throw new Error('Hermes gateway unavailable')
+      throw new Error('Mercury gateway unavailable')
     }
 
     return
   }
 
-  if (!window.hermesDesktop?.getConnectionFor) {
-    throw new Error('This Desktop build cannot dial registry connections. Update Hermes Desktop.')
+  if (!window.mercuryDesktop?.getConnectionFor) {
+    throw new Error('This Desktop build cannot dial registry connections. Update Mercury Desktop.')
   }
 
   const existing = g.secondaries.get(scope)
@@ -1590,8 +1590,8 @@ export async function ensureGatewayForAgent(
     return activateSharedPrimary(activationEpoch, profile, primaryRoute.connection)
   }
 
-  if (!window.hermesDesktop?.getConnectionFor) {
-    throw new Error('This Desktop build cannot dial registry connections. Update Hermes Desktop.')
+  if (!window.mercuryDesktop?.getConnectionFor) {
+    throw new Error('This Desktop build cannot dial registry connections. Update Mercury Desktop.')
   }
 
   let entry = g.secondaries.get(scope)
@@ -1738,7 +1738,7 @@ export async function ensureGatewayForProfile(profile: string, { show = true } =
 // retries; only a user gesture (`explicit`: the Reconnect action) may redial it.
 export async function ensureActiveGatewayOpen({
   explicit = false
-}: { explicit?: boolean } = {}): Promise<HermesGateway | null> {
+}: { explicit?: boolean } = {}): Promise<MercuryGateway | null> {
   if (g.activeKey === g.primaryProfile) {
     return g.primaryGateway
   }
@@ -1760,7 +1760,7 @@ export async function ensureActiveGatewayOpen({
   if (!isOpen(entry.gateway)) {
     // A remote/registry secondary can still be ACTIVATING (backend waking,
     // socket dialing). Failing instantly turned a routine cold start into
-    // "Hermes gateway is not connected" on the Sessions `+` action (#88880).
+    // "Mercury gateway is not connected" on the Sessions `+` action (#88880).
     // Wait a bounded beat for the in-flight activation instead of erroring;
     // a genuinely dead gateway still returns null when the window closes.
     const deadline = Date.now() + ACTIVE_GATEWAY_OPEN_WAIT_MS

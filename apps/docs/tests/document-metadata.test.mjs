@@ -19,10 +19,10 @@ test('the official home-page SEO title survives the content schema and overrides
   const frontmatter = parse(readFileSync(home, 'utf8').match(/^---\n([\s\S]*?)\n---/)[1]);
   const data = docs.docs.schema({ path: fileURLToPath(home) }).parse(frontmatter);
   const metadata = pageMetadata({ url: '/', data });
-  const officialTitle = 'Hermes Agent Docs (Official) | Nous Research';
+  const officialTitle = 'Mercury Agent Docs (Official) | Nous Research';
   assert.deepEqual(metadata.title, { absolute: officialTitle });
   assert.equal(metadata.openGraph.title, officialTitle);
-  assert.equal(data.title, 'Hermes Agent Documentation', 'SEO must not change the visible/sidebar title');
+  assert.equal(data.title, 'Mercury Agent Documentation', 'SEO must not change the visible/sidebar title');
   assert.equal(metadata.alternates.canonical, 'https://hermesagent.com/docs');
   assert.equal(metadata.alternates.languages['x-default'], 'https://hermesagent.com/docs');
 });
@@ -80,10 +80,10 @@ test('page-level OpenGraph keeps the site card and name the root layout set', ()
 });
 
 test('an English page points og:image at its own card; the docs home keeps the site card', () => {
-  const guide = pageMetadata({ url: '/user-guide/desktop', data: { title: 'Hermes Desktop' } });
+  const guide = pageMetadata({ url: '/user-guide/desktop', data: { title: 'Mercury Desktop' } });
   assert.deepEqual(guide.openGraph.images, [{ url: '/docs/og/user-guide/desktop/image.png', width: 1200, height: 630 }]);
-  assert.equal(guide.openGraph.siteName, 'Hermes Agent');
-  const home = pageMetadata({ url: '/', data: { title: 'Hermes Agent Documentation' } });
+  assert.equal(guide.openGraph.siteName, 'Mercury Agent');
+  const home = pageMetadata({ url: '/', data: { title: 'Mercury Agent Documentation' } });
   assert.deepEqual(home.openGraph.images, siteMetadata('en').openGraph.images);
 });
 
@@ -94,7 +94,7 @@ test('the site root declares the large Twitter card and share card the pages inh
   // presentation on every page while a page's own og:image still wins.
   const root = siteMetadata('en');
   assert.equal(root.twitter.card, 'summary_large_image');
-  assert.equal(root.openGraph.siteName, 'Hermes Agent');
+  assert.equal(root.openGraph.siteName, 'Mercury Agent');
   assert.deepEqual(root.openGraph.images, [{ url: publicHref('/img/og/docs.png'), width: 1200, height: 630 }]);
   // Next prints og:video as given (no metadataBase), and crawlers need an absolute URL.
   assert.equal(root.openGraph.videos[0].url, 'https://hermesagent.com/docs/img/og/docs.mp4');
@@ -106,7 +106,7 @@ test("the installation page's SEO title comes from seo_title, not a raw head blo
   const frontmatter = parse(readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---/)[1]);
   const data = docs.docs.schema({ path: fileURLToPath(file) }).parse(frontmatter);
   const metadata = pageMetadata({ url: '/getting-started/installation', data });
-  const officialTitle = 'Install Hermes Agent: Official Guide | Nous Research';
+  const officialTitle = 'Install Mercury Agent: Official Guide | Nous Research';
   assert.deepEqual(metadata.title, { absolute: officialTitle });
   assert.equal(metadata.openGraph.title, officialTitle);
   assert.equal(data.title, 'Installation', 'the visible H1/sidebar title stays authored');

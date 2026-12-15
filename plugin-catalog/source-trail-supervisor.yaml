@@ -5,7 +5,7 @@ sha: "60c6281f2ee003bd64b77deffe2ea8b1bdce98b6"
 subdir: source-trail-supervisor
 version: "1.0.0"
 description: >-
-  Combines Source Trail, CaseDesk, and Codex Session Supervisor into a Hermes epistemic
+  Combines Source Trail, CaseDesk, and Codex Session Supervisor into a Mercury epistemic
   and trajectory harness: verifies verbatim quotes against exact zero-based Unicode
   code-point spans (`[start, end)`), withholds unilateral claims when valid sources carry
   conflicting position labels on the same topic, and fingerprints tool/turn progress to
@@ -19,7 +19,7 @@ description: >-
 maintainer: misakamikotoghr-5205
 tier: community
 category: general
-requires_hermes: ">=0.21.5"
+requires_mercury: ">=0.21.5"
 docs_url: https://github.com/misakamikotoghr-5205/hermes-hackathon-plugins/blob/main/source-trail-supervisor/README.md
 platforms: []
 capabilities:

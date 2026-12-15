@@ -14,7 +14,7 @@ import { immediateMetricsLocks, setMetricsGate } from './desktop-metrics-test-lo
 import { $shellChoice } from './shell-variant'
 import { $signInFailed, $signUpRequired, $visitorAccess, installVisitorAccess, startSignUp } from './visitor-access'
 
-type HostWindow = Window & { __HERMES_SIGN_UP_URL__?: string }
+type HostWindow = Window & { __MERCURY_SIGN_UP_URL__?: string }
 
 function recorded(): string {
   persistDesktopMetricsForTests()
@@ -38,7 +38,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  delete (window as HostWindow).__HERMES_SIGN_UP_URL__
+  delete (window as HostWindow).__MERCURY_SIGN_UP_URL__
   window.history.replaceState(null, '', '/')
   vi.unstubAllGlobals()
   resetDesktopMetricsForTests()
@@ -52,8 +52,8 @@ describe('visitor access on this page', () => {
   })
 
   it('requires sign up where the serving page names it, and reads a failed sign in once', () => {
-    ;(window as HostWindow).__HERMES_SIGN_UP_URL__ = 'https://portal.example/sign-up'
-    window.history.replaceState(null, '', '/?hermes_sign_in=failed#/')
+    ;(window as HostWindow).__MERCURY_SIGN_UP_URL__ = 'https://portal.example/sign-up'
+    window.history.replaceState(null, '', '/?mercury_sign_in=failed#/')
 
     installVisitorAccess()
 
@@ -64,7 +64,7 @@ describe('visitor access on this page', () => {
   })
 
   it('never holds a classic visitor: classic has nowhere to show a held message', () => {
-    ;(window as HostWindow).__HERMES_SIGN_UP_URL__ = 'https://portal.example/sign-up'
+    ;(window as HostWindow).__MERCURY_SIGN_UP_URL__ = 'https://portal.example/sign-up'
     $shellChoice.set(false)
 
     installVisitorAccess()

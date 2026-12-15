@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { GatewayEvent } from '@hermes/shared'
+import type { GatewayEvent } from '@mercury/shared'
 import { afterEach, expect, it } from 'vitest'
 
 import { _resetItemIndexForTests, ownerIndex, ownerItems } from '@/store/item-index'

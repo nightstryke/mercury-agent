@@ -1,4 +1,4 @@
-// window.hermesDesktop.userDevice: the preload surface over hermes:user-device:*.
+// window.mercuryDesktop.userDevice: the preload surface over mercury:user-device:*.
 import type {
   DeviceAuthorizeRequestParams,
   DeviceCancelRequestParams,

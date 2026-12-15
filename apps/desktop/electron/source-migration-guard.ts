@@ -5,10 +5,10 @@
  * and BEFORE ensureLocalGateway(). Strictly scoped to Stable bundled artifacts — never
  * Canary, commit builds, channel builds, Light, Nix/Docker/APT stewards, dev, or CI.
  *
- * Wire contract matches `hermes_cli/bundle_migration/models.py` (`SourceInstallInspection.to_dict()`
+ * Wire contract matches `mercury_cli/bundle_migration/models.py` (`SourceInstallInspection.to_dict()`
  * and `MigrationResult.to_dict()`).
  *
- * User data (~/.hermes/, %LOCALAPPDATA%\hermes\data, Electron userData) is NEVER deleted.
+ * User data (~/.mercury/, %LOCALAPPDATA%\mercury\data, Electron userData) is NEVER deleted.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -83,7 +83,7 @@ export interface SourceInspectionReport {
   found: boolean
   source_root: string | null
   detected_via: string[]
-  hermes_home: string
+  mercury_home: string
   git: SourceGitState | null
   downgrade_risk: SourceDowngradeRisk
   running_gateway_pids: number[]
@@ -154,7 +154,7 @@ export interface SourceMigrationGuardDeps {
   isPackaged: boolean
   installStamp: Readonly<InstallStamp> | null
   userDataDir: string
-  hermesHome: string
+  mercuryHome: string
   payloadRoot: string | null
   platform?: NodeJS.Platform
   env?: NodeJS.ProcessEnv
@@ -174,16 +174,16 @@ export interface SourceMigrationGuardDeps {
   launcherWorks?: (launcher: string) => boolean
   /** Inspect whether a managed source checkout or source shims/services exist (read-only). */
   inspectSource: (opts: {
-    hermesHome: string
+    mercuryHome: string
     runningAppPath: string | null
     bundleVersion: string | null
     bundleCommit: string | null
     bundleCommitDate: number | null
   }) => Promise<SourceInspectionReport | null>
-  /** Execute the migration via the bundled payload's hermes_cli.bundle_migration module. */
+  /** Execute the migration via the bundled payload's mercury_cli.bundle_migration module. */
   migrateSource: (opts: {
     sourceRoot: string | null
-    hermesHome: string
+    mercuryHome: string
     runningAppPath: string | null
     bundleVersion: string | null
     bundleCommit: string | null
@@ -193,7 +193,7 @@ export interface SourceMigrationGuardDeps {
     /** Limited follow-up: only re-inspect and replace confirmed stale/dangling source launchers. */
     repairDanglingShims?: boolean
   }) => Promise<SourceMigrationExecutionResult>
-  /** Invoked right after migration succeeds to re-link ~/.local/bin/hermes to the bundle. */
+  /** Invoked right after migration succeeds to re-link ~/.local/bin/mercury to the bundle. */
   afterMigrate?: () => Promise<void> | void
   log: (message: string) => void
 }
@@ -289,7 +289,7 @@ const KEEP_CODE_LABELS: Readonly<Record<string, string>> = {
   uncommitted_changes: 'it has uncommitted local changes',
   stashed_changes: 'it has stashed git changes',
   ignored_local_files: 'it contains gitignored local files',
-  foreign_home_service: 'another Hermes home still has a service pointing at this checkout',
+  foreign_home_service: 'another Mercury home still has a service pointing at this checkout',
   unpushed_commits: 'it has unpushed local commits',
   unverified_remote_refs: 'its remote tracking refs could not be verified',
   git_inspection_failed: 'its git state could not be verified safely',
@@ -365,21 +365,21 @@ function buildMigrationDetailLines(
     lines.push(
       `Your source checkout will NOT be deleted because ${reasonText || 'it may contain local work'}. ` +
         (platform === 'win32'
-          ? `Switching over hands off CLI links, the gateway and the installer's Hermes shortcuts to bundled ${appName}.`
+          ? `Switching over hands off CLI links, the gateway and the installer's Mercury shortcuts to bundled ${appName}.`
           : `Switching over only hands off CLI links and the gateway to bundled ${appName}.`)
     )
   }
 
   if (platform === 'win32' && report.source_root) {
     lines.push(
-      `${report.can_delete_checkout ? 'Migrating or switching over' : 'Switching over'} also removes the Start Menu Hermes shortcut the installer created for this checkout ` +
-        `(bundled ${appName} has its own Start Menu entry) and points its Desktop Hermes shortcut at bundled ${appName}; ` +
+      `${report.can_delete_checkout ? 'Migrating or switching over' : 'Switching over'} also removes the Start Menu Mercury shortcut the installer created for this checkout ` +
+        `(bundled ${appName} has its own Start Menu entry) and points its Desktop Mercury shortcut at bundled ${appName}; ` +
         `other shortcuts are left unchanged.`
     )
   }
 
   lines.push(
-    `Your user data (${report.hermes_home}, configs, API keys, skills, memories, and sessions) will not be touched.`
+    `Your user data (${report.mercury_home}, configs, API keys, skills, memories, and sessions) will not be touched.`
   )
 
   return lines
@@ -540,7 +540,7 @@ async function repairStaleSourceLaunchers(
     const result = await deps.migrateSource({
       // Never pass an explicit source root or force-stop in repair mode; the checkout is always kept.
       sourceRoot: null,
-      hermesHome: deps.hermesHome,
+      mercuryHome: deps.mercuryHome,
       runningAppPath: ctx.runningAppPath,
       bundleVersion: ctx.bundleVersion,
       bundleCommit: ctx.bundleCommit,
@@ -557,7 +557,7 @@ async function repairStaleSourceLaunchers(
 
       // A success status or a warning is not proof: confirm the selected launchers are no longer dangling.
       const verify = await deps.inspectSource({
-        hermesHome: deps.hermesHome,
+        mercuryHome: deps.mercuryHome,
         runningAppPath: ctx.runningAppPath,
         bundleVersion: ctx.bundleVersion,
         bundleCommit: ctx.bundleCommit,
@@ -625,7 +625,7 @@ async function runMigrationWithLiveWorkPrompt(
 ): Promise<{ cancelled: true } | { cancelled: false; result: SourceMigrationExecutionResult }> {
   const execResult = await deps.migrateSource({
     sourceRoot: ctx.sourceRoot,
-    hermesHome: deps.hermesHome,
+    mercuryHome: deps.mercuryHome,
     runningAppPath: ctx.runningAppPath,
     bundleVersion: ctx.bundleVersion,
     bundleCommit: ctx.bundleCommit,
@@ -661,7 +661,7 @@ async function runMigrationWithLiveWorkPrompt(
 
   const forced = await deps.migrateSource({
     sourceRoot: ctx.sourceRoot,
-    hermesHome: deps.hermesHome,
+    mercuryHome: deps.mercuryHome,
     runningAppPath: ctx.runningAppPath,
     bundleVersion: ctx.bundleVersion,
     bundleCommit: ctx.bundleCommit,
@@ -814,7 +814,7 @@ export async function guardSourceToBundleMigration(
     const runningAppPath = deps.runningAppPath ?? null
 
     const report = await deps.inspectSource({
-      hermesHome: deps.hermesHome,
+      mercuryHome: deps.mercuryHome,
       runningAppPath,
       bundleVersion,
       bundleCommit,
@@ -874,5 +874,5 @@ export async function guardSourceToBundleMigration(
 }
 
 function appNameOrFallback(appName: string): string {
-  return appName || 'Hermes Agent'
+  return appName || 'Mercury Agent'
 }

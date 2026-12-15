@@ -5,7 +5,7 @@ description: "Prove what your agent did without revealing what it did: every too
 maintainer: MCPVOT
 tier: community
 category: tools
-requires_hermes: ">=0.22.5"
+requires_mercury: ">=0.22.5"
 docs_url: "https://github.com/MCPVOT/hermes-zkagent#readme"
 version: "0.5.9"
 image: "https://raw.githubusercontent.com/MCPVOT/hermes-zkagent/e67adfeba736b4baf91ffa41d271db42907305b4/docs/assets/card.png"
@@ -16,7 +16,7 @@ platforms: [linux, macos, windows]
 known_issues:
   - "8 actions per receipt (the circuit's slot count); longer sessions need several attestations"
   - "single-party trusted setup, development-grade, not a ceremony"
-  - "the ledger is agent-authored: a tool call made outside Hermes is not recorded"
+  - "the ledger is agent-authored: a tool call made outside Mercury is not recorded"
 capabilities:
   provides_tools:
     - zkagent_status

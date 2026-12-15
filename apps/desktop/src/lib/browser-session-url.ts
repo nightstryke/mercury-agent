@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@hermes/shared'
+import { LOCAL_CONNECTION_ID } from '@mercury/shared'
 
 import { hostHas } from '@/lib/host-capabilities'
 import {

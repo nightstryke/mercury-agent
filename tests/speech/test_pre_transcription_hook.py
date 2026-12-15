@@ -31,11 +31,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-import hermes_cli.plugins as plugins_mod
+import mercury_cli.plugins as plugins_mod
 from speech.transcription import transcriber as transcription_tools
 
 
-PROMPT = "Hermes, Teknium, Nous Research, kanban"
+PROMPT = "Mercury, Teknium, Nous Research, kanban"
 
 
 # ---------------------------------------------------------------------------
@@ -58,8 +58,8 @@ def _fake_hooks(monkeypatch, results):
         captured["kwargs"] = kw
         return list(results)
 
-    monkeypatch.setattr("hermes_cli.plugins.has_hook", lambda name: True)
-    monkeypatch.setattr("hermes_cli.plugins.invoke_hook", _invoke)
+    monkeypatch.setattr("mercury_cli.plugins.has_hook", lambda name: True)
+    monkeypatch.setattr("mercury_cli.plugins.invoke_hook", _invoke)
     return captured
 
 
@@ -70,8 +70,8 @@ def _no_hooks(monkeypatch):
             "invoke_hook must not be called when has_hook() is False"
         )
 
-    monkeypatch.setattr("hermes_cli.plugins.has_hook", lambda name: False)
-    monkeypatch.setattr("hermes_cli.plugins.invoke_hook", _boom)
+    monkeypatch.setattr("mercury_cli.plugins.has_hook", lambda name: False)
+    monkeypatch.setattr("mercury_cli.plugins.invoke_hook", _boom)
 
 
 def _dispatch_ctx(stt_config, provider):
@@ -404,11 +404,11 @@ class TestUnsupportedBackends:
     ):
         audio = _make_audio(tmp_path)
         monkeypatch.setattr(
-            "hermes_cli.auth_xai.resolve_xai_http_credentials",
+            "mercury_cli.auth_xai.resolve_xai_http_credentials",
             lambda: {"api_key": "xk-test", "base_url": None},
         )
         monkeypatch.setattr(
-            "speech.transcription.cloud.hermes_user_agent", lambda *_: "test-ua",
+            "speech.transcription.cloud.mercury_user_agent", lambda *_: "test-ua",
         )
 
         response = MagicMock(status_code=200)
@@ -529,10 +529,10 @@ def test_real_fixture_plugins_thread_prompt_in_registration_order(
     import os
     from pathlib import Path
 
-    import hermes_yaml as yaml
+    import mercury_yaml as yaml
 
-    hermes_home = Path(os.environ["HERMES_HOME"])
-    plugin_dir = hermes_home / "plugins" / "stt_vocab"
+    mercury_home = Path(os.environ["MERCURY_HOME"])
+    plugin_dir = mercury_home / "plugins" / "stt_vocab"
     plugin_dir.mkdir(parents=True)
     (plugin_dir / "plugin.yaml").write_text("name: stt_vocab\n", encoding="utf-8")
     (plugin_dir / "__init__.py").write_text(
@@ -543,7 +543,7 @@ def test_real_fixture_plugins_thread_prompt_in_registration_order(
         f'lambda **kw: {{"prompt": "{PROMPT}"}})\n',
         encoding="utf-8",
     )
-    cfg_path = hermes_home / "config.yaml"
+    cfg_path = mercury_home / "config.yaml"
     cfg_path.write_text(
         yaml.safe_dump({"plugins": {"enabled": ["stt_vocab"]}}),
         encoding="utf-8",

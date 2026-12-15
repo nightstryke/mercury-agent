@@ -74,7 +74,7 @@ test('Chinese Markdown links to translated headings on native and fallback pages
 });
 
 test('unrecognized code languages stay readable rather than breaking the page', async () => {
-  const html = await render('```hermes-example-language\nkeep every byte\n```');
+  const html = await render('```mercury-example-language\nkeep every byte\n```');
   assert.match(html, /keep every byte/);
 });
 
@@ -103,13 +103,13 @@ test('the real docker.md fences keep their filename labels', async () => {
 test('fence titles with spaces and quoted paths survive the raw re-parse', async () => {
   const spaced = await render('```python title="watch site.py"\nprint("hi")\n```');
   assert.match(spaced, /<pre[^>]*title="watch site\.py"/);
-  const home = await render('```yaml title="~/.hermes/config.yaml"\nai: sound\n```');
-  assert.match(home, /<pre[^>]*title="~\/\.hermes\/config\.yaml"/);
+  const home = await render('```yaml title="~/.mercury/config.yaml"\nai: sound\n```');
+  assert.match(home, /<pre[^>]*title="~\/\.mercury\/config\.yaml"/);
 });
 
 test('MDX-formatted documents keep titled fence labels too', async () => {
-  const html = await renderMdx('```yaml title="~/.hermes/config.yaml"\nai: sound\n```');
-  assert.match(html, /<pre[^>]*title="~\/\.hermes\/config\.yaml"/);
+  const html = await renderMdx('```yaml title="~/.mercury/config.yaml"\nai: sound\n```');
+  assert.match(html, /<pre[^>]*title="~\/\.mercury\/config\.yaml"/);
 });
 
 test('raw HTML, highlighting and fence titles keep coexisting', async () => {

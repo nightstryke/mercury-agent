@@ -27,4 +27,4 @@ capabilities:
   provides_middleware:
     - tool_execution
   requires_env: []
-requires_hermes: ">=0.21.4"
+requires_mercury: ">=0.21.4"

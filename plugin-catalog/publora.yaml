@@ -6,7 +6,7 @@ description: "Draft, schedule and publish social media posts on LinkedIn, X, Ins
 maintainer: publora-team
 tier: community
 category: tools
-requires_hermes: ">=0.23.1"
+requires_mercury: ">=0.23.1"
 docs_url: https://github.com/publora-team/hermes-publora/blob/916aa82d0a644a9a1330f64848c7db91c9e36c37/README.md
 version: "1.0.1"
 image: https://raw.githubusercontent.com/publora-team/hermes-publora/916aa82d0a644a9a1330f64848c7db91c9e36c37/docs/banner.png

@@ -26,9 +26,9 @@ from tests.gateway.fixtures.storage_handles import close_storage_handles, storag
 
 @pytest.fixture(autouse=True)
 def _fresh_db(tmp_path, monkeypatch):
-    """Isolated state.db per test (autouse HERMES_HOME isolation already
-    redirects get_hermes_home; make the redirect explicit and per-test)."""
-    home = tmp_path / ".hermes"
+    """Isolated state.db per test (autouse MERCURY_HOME isolation already
+    redirects get_mercury_home; make the redirect explicit and per-test)."""
+    home = tmp_path / ".mercury"
     home.mkdir()
     monkeypatch.setattr(dl, "_scope", lambda: profile_scope(home=home))
     yield

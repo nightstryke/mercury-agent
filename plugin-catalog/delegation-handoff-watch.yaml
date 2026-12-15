@@ -6,7 +6,7 @@ description: "Observe subagent lifecycle and later parent activity in a bounded 
 maintainer: ErtzFiend
 tier: community
 category: automation
-requires_hermes: ">=0.23.5"
+requires_mercury: ">=0.23.5"
 version: "0.1.0"
 readme: true
 known_issues:

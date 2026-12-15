@@ -22,17 +22,17 @@ export interface LayoutScope {
 }
 
 export const LAYOUT_KEYS = {
-  floating: 'hermes.desktop.floatingPanes.v1',
-  tree: 'hermes.desktop.layoutTree.v2',
-  preset: 'hermes.desktop.layoutPreset.active',
-  panes: 'hermes.desktop.paneStates.v1',
-  dismissed: 'hermes.desktop.dismissedPanes.v1',
-  shares: 'hermes.desktop.paneShare.v1',
-  sharePartners: 'hermes.desktop.paneSharePartners.v1',
-  hiddenTabs: 'hermes.desktop.hiddenStripTabs.v1',
-  placed: 'hermes.desktop.userPlacedPanes.v1',
-  flipped: 'hermes.desktop.panesFlipped',
-  collapsed: 'hermes.desktop.collapsedTreeSides.v1'
+  floating: 'mercury.desktop.floatingPanes.v1',
+  tree: 'mercury.desktop.layoutTree.v2',
+  preset: 'mercury.desktop.layoutPreset.active',
+  panes: 'mercury.desktop.paneStates.v1',
+  dismissed: 'mercury.desktop.dismissedPanes.v1',
+  shares: 'mercury.desktop.paneShare.v1',
+  sharePartners: 'mercury.desktop.paneSharePartners.v1',
+  hiddenTabs: 'mercury.desktop.hiddenStripTabs.v1',
+  placed: 'mercury.desktop.userPlacedPanes.v1',
+  flipped: 'mercury.desktop.panesFlipped',
+  collapsed: 'mercury.desktop.collapsedTreeSides.v1'
 } as const
 
 // The classic shell keeps the keys it shipped with (bare = Advanced, `.simple`), so classic
@@ -49,7 +49,7 @@ const scopeId = (scope: LayoutScope) => SCOPE_SUFFIX[scope.shell][scope.mode]
 const hasLegacyFallback = (scope: LayoutScope) => scope.shell === 'classic' && scope.mode === 'simple'
 
 function migrateLayoutScopes(initial: LayoutScope) {
-  const marker = 'hermes.desktop.layoutModeScopes.v1'
+  const marker = 'mercury.desktop.layoutModeScopes.v1'
   const legacy = new Map<string, string>()
 
   if (readKey(marker) !== null) {

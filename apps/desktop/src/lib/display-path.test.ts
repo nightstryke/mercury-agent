@@ -4,7 +4,7 @@ import { displayPath, displayProfilePath, normalizeDisplayPath, pathLeaf } from 
 
 describe('displayPath', () => {
   it('collapses a macOS home prefix to ~', () => {
-    expect(displayPath('/Users/brooklyn/www/hermes-agent')).toBe('~/www/hermes-agent')
+    expect(displayPath('/Users/brooklyn/www/mercury-agent')).toBe('~/www/mercury-agent')
     expect(displayPath('/Users/brooklyn')).toBe('~')
   })
 
@@ -40,24 +40,24 @@ describe('displayPath', () => {
 
 describe('pathLeaf', () => {
   it('returns the last segment', () => {
-    expect(pathLeaf('/Users/me/www/hermes-agent')).toBe('hermes-agent')
-    expect(pathLeaf('~/www/hermes-agent')).toBe('hermes-agent')
+    expect(pathLeaf('/Users/me/www/mercury-agent')).toBe('mercury-agent')
+    expect(pathLeaf('~/www/mercury-agent')).toBe('mercury-agent')
     expect(pathLeaf('/')).toBe('/')
   })
 })
 
 describe('displayProfilePath', () => {
   it('collapses the home the profile folder lives under, wherever that is', () => {
-    expect(displayProfilePath('/srv/sandbox/home/.hermes')).toBe('~/.hermes')
-    expect(displayProfilePath('/srv/sandbox/home/.hermes/profiles/ops')).toBe('~/.hermes/profiles/ops')
-    expect(displayProfilePath('C:\\Users\\me\\.hermes')).toBe('~/.hermes')
+    expect(displayProfilePath('/srv/sandbox/home/.mercury')).toBe('~/.mercury')
+    expect(displayProfilePath('/srv/sandbox/home/.mercury/profiles/ops')).toBe('~/.mercury/profiles/ops')
+    expect(displayProfilePath('C:\\Users\\me\\.mercury')).toBe('~/.mercury')
   })
 
   it('keeps every character of a dotted path', () => {
-    expect(displayProfilePath('/home/me/.cache/x/.hermes-custom')).toBe('~/.cache/x/.hermes-custom')
+    expect(displayProfilePath('/home/me/.cache/x/.mercury-custom')).toBe('~/.cache/x/.mercury-custom')
   })
 
-  it('leaves a custom HERMES_HOME outside a home untouched', () => {
-    expect(displayProfilePath('/opt/hermes')).toBe('/opt/hermes')
+  it('leaves a custom MERCURY_HOME outside a home untouched', () => {
+    expect(displayProfilePath('/opt/mercury')).toBe('/opt/mercury')
   })
 })

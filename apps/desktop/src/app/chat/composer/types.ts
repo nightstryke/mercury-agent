@@ -2,7 +2,7 @@ import type { ReadableAtom } from 'nanostores'
 import type { ReactNode } from 'react'
 
 import type { SubmitTextOptions } from '@/app/session/hooks/use-prompt-actions/utils'
-import type { HermesGateway, ResolvedOwner } from '@/hermes'
+import type { MercuryGateway, ResolvedOwner } from '@/mercury'
 import type { VoiceAside } from '@/lib/voice-aside'
 
 import type { DroppedFile } from '../hooks/use-composer-actions'
@@ -49,7 +49,7 @@ export interface ChatBarProps {
   /** Durable scope for the current sessionless new-chat lifecycle. */
   freshDraftKey?: string
   state: ChatBarState
-  gateway?: HermesGateway | null
+  gateway?: MercuryGateway | null
   queueSessionKey?: string | null
   /** The routed session's transcript/runtime is still being resumed. The draft stays editable, but
    *  runtime-bound actions (send, model switch) are held and the queue does not auto-drain into a

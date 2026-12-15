@@ -7,12 +7,12 @@ description: "A 12-month monthly direct cash-flow forecast for corporate treasur
 maintainer: "Prabhusekaran"
 tier: community
 category: tools
-requires_hermes: ">=0.22.2"
+requires_mercury: ">=0.22.2"
 docs_url: https://github.com/Prabhusekaran/hermes-treasury-cash-forecast/blob/af7bb017aeb8170cb116b622e1ad1bf4f7af388d/README.md
 image: https://raw.githubusercontent.com/Prabhusekaran/hermes-treasury-cash-forecast/af7bb017aeb8170cb116b622e1ad1bf4f7af388d/docs/cover.png
 platforms: []
 known_issues:
-  - "Restart Hermes after installing (the gateway, and the Desktop backend if you use the Desktop app) so the running process sees the two new libraries."
+  - "Restart Mercury after installing (the gateway, and the Desktop backend if you use the Desktop app) so the running process sees the two new libraries."
   - "Tested on Linux. ETS and SARIMA are fitted numerically, so figures can differ by cents between machines; the simple baselines are identical everywhere."
 capabilities:
   provides_tools:

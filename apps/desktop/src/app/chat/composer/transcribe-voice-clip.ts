@@ -1,5 +1,5 @@
 import { blobToDataUrl } from '@/app/session/hooks/use-prompt-actions/utils'
-import { type ResolvedOwner, transcribeAudio } from '@/hermes'
+import { type ResolvedOwner, transcribeAudio } from '@/mercury'
 import { transcribeAudioClientDirect } from '@/lib/voice-client-direct'
 
 /** One dictation clip to text for a surface with no transcription of its own

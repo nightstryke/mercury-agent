@@ -15,7 +15,7 @@ import {
 const tempDirs: string[] = []
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-stable-guard-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mercury-stable-guard-'))
   tempDirs.push(dir)
 
   return dir
@@ -55,7 +55,7 @@ describe('isStableBundledStamp and isStableBundledDesktop', () => {
     ['Windows Store Stable MSIX (microsoft-store)', makeStableStamp({ updateMechanism: 'microsoft-store' })]
   ])('accepts %s', (_label, stamp) => {
     expect(isStableBundledStamp(stamp)).toBe(true)
-    expect(isStableBundledDesktop({ isPackaged: true, stamp, env: {}, argv: ['Hermes'] })).toBe(true)
+    expect(isStableBundledDesktop({ isPackaged: true, stamp, env: {}, argv: ['Mercury'] })).toBe(true)
   })
 
   it.each([
@@ -63,7 +63,7 @@ describe('isStableBundledStamp and isStableBundledDesktop', () => {
     ['Official Canary tag', makeStableStamp({ tag: 'canary.20261209T120000Z-v0.25.0' })],
     ['Canary tag', makeStableStamp({ tag: 'v0.25.0-canary.20261209T120000Z' })],
     ['Canary build metadata tag', makeStableStamp({ tag: 'v0.25.0+canary.20261209T120000Z' })],
-    ['Canary CLI command name', makeStableStamp({ runtime: { repoDir: 'repo', toolsDir: 'tools', storePython: 'py', sitePackages: 'sp', commands: { hermes: 'bin/hermes-canary' } } })],
+    ['Canary CLI command name', makeStableStamp({ runtime: { repoDir: 'repo', toolsDir: 'tools', storePython: 'py', sitePackages: 'sp', commands: { mercury: 'bin/mercury-canary' } } })],
     ['commit build', makeStableStamp({ source: 'commit-build', updateMechanism: 'external', tag: null })],
     [
       'custom channel build',
@@ -81,12 +81,12 @@ describe('isStableBundledStamp and isStableBundledDesktop', () => {
           windowsVersion: '0.25.0.1',
           identity: {
             token: 'pr123',
-            displayName: 'Hermes Agent PR123',
+            displayName: 'Mercury Agent PR123',
             appId: 'com.nousresearch.hermes-agent.pr123',
-            appNamePascal: 'HermesAgentPR123',
-            artifactNamePascal: 'HermesBundledPR123',
-            cliName: 'hermes-pr123',
-            windowsExecutableName: 'HermesAgentPR123.exe',
+            appNamePascal: 'MercuryAgentPR123',
+            artifactNamePascal: 'MercuryBundledPR123',
+            cliName: 'mercury-pr123',
+            windowsExecutableName: 'MercuryAgentPR123.exe',
             msixAppIdWithOrg: 'NousResearch.HermesAgentPR123'
           },
           bundleEnv: {},
@@ -101,23 +101,23 @@ describe('isStableBundledStamp and isStableBundledDesktop', () => {
     ['External update mechanism', makeStableStamp({ updateMechanism: 'external' })]
   ])('rejects %s', (_label, stamp) => {
     expect(isStableBundledStamp(stamp)).toBe(false)
-    expect(isStableBundledDesktop({ isPackaged: true, stamp, env: {}, argv: ['Hermes'] })).toBe(false)
+    expect(isStableBundledDesktop({ isPackaged: true, stamp, env: {}, argv: ['Mercury'] })).toBe(false)
   })
 
   it('rejects unpackaged dev launches and CI/automated launches', () => {
     const stable = makeStableStamp()
 
-    expect(isStableBundledDesktop({ isPackaged: false, stamp: stable, env: {}, argv: ['Hermes'] })).toBe(false)
-    expect(isStableBundledDesktop({ isPackaged: true, stamp: stable, env: { CI: '1' }, argv: ['Hermes'] })).toBe(false)
+    expect(isStableBundledDesktop({ isPackaged: false, stamp: stable, env: {}, argv: ['Mercury'] })).toBe(false)
+    expect(isStableBundledDesktop({ isPackaged: true, stamp: stable, env: { CI: '1' }, argv: ['Mercury'] })).toBe(false)
     expect(
-      isStableBundledDesktop({ isPackaged: true, stamp: stable, env: { GITHUB_ACTIONS: 'true' }, argv: ['Hermes'] })
+      isStableBundledDesktop({ isPackaged: true, stamp: stable, env: { GITHUB_ACTIONS: 'true' }, argv: ['Mercury'] })
     ).toBe(false)
     expect(
       isStableBundledDesktop({
         isPackaged: true,
         stamp: stable,
-        env: { HERMES_DESKTOP_USER_DATA_DIR: '/tmp/test-ud' },
-        argv: ['Hermes']
+        env: { MERCURY_DESKTOP_USER_DATA_DIR: '/tmp/test-ud' },
+        argv: ['Mercury']
       })
     ).toBe(false)
     expect(
@@ -125,7 +125,7 @@ describe('isStableBundledStamp and isStableBundledDesktop', () => {
         isPackaged: true,
         stamp: stable,
         env: {},
-        argv: ['Hermes', '--remote-debugging-port=9222']
+        argv: ['Mercury', '--remote-debugging-port=9222']
       })
     ).toBe(false)
   })
@@ -143,9 +143,9 @@ describe('bundleStampVersion and readPayloadInstallStamp', () => {
   it('reads install-stamp.json from standard payload layouts', () => {
     const dir = makeTempDir()
     const payloadA = path.join(dir, 'a', 'agent-payload')
-    fs.mkdirSync(path.join(payloadA, 'hermes-agent'), { recursive: true })
+    fs.mkdirSync(path.join(payloadA, 'mercury-agent'), { recursive: true })
     fs.writeFileSync(
-      path.join(payloadA, 'hermes-agent', 'install-stamp.json'),
+      path.join(payloadA, 'mercury-agent', 'install-stamp.json'),
       JSON.stringify(makeStableStamp({ tag: 'v0.25.0' })),
       'utf8'
     )

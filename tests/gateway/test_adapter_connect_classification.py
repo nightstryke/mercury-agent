@@ -279,10 +279,10 @@ class TestEmailConnectClassification:
 
 
 def _set_attention_after(value) -> None:
-    """Write ``agent.reconnect_attention_after`` into the test's isolated HERMES_HOME config."""
-    import hermes_yaml as yaml
-    from hermes_constants import get_hermes_home
-    (get_hermes_home() / "config.yaml").write_text(
+    """Write ``agent.reconnect_attention_after`` into the test's isolated MERCURY_HOME config."""
+    import mercury_yaml as yaml
+    from mercury_constants import get_mercury_home
+    (get_mercury_home() / "config.yaml").write_text(
         yaml.safe_dump({"agent": {"reconnect_attention_after": value}}), encoding="utf-8")
 
 
@@ -420,7 +420,7 @@ class TestWatcherAttentionEscalation:
 
 class TestRuntimeStatusAttentionFields:
     def test_needs_attention_and_retrying_since_persisted(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("MERCURY_HOME", str(tmp_path))
         from gateway import status as status_module
 
         status_module.write_runtime_status(

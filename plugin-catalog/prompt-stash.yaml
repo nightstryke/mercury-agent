@@ -6,7 +6,7 @@ description: "A T3 Code-style prompt stash in the Desktop message box. Ctrl+S (C
 maintainer: Murali-lns
 tier: community
 category: desktop
-requires_hermes: ">=0.23.4"
+requires_mercury: ">=0.23.4"
 docs_url: https://github.com/Murali-lns/hermes-prompt-stash#readme
 version: "0.1.0"
 screenshots:

@@ -2,7 +2,7 @@ import type {
   ProfileSessionsChangePayload,
   ProjectsChangedPayload,
   SessionsChangedPayload
-} from '@hermes/shared'
+} from '@mercury/shared'
 import { atom } from 'nanostores'
 
 import {

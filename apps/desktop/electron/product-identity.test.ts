@@ -32,18 +32,18 @@ beforeEach((): void => {
 })
 
 afterEach((): void => {
-  delete process.env.HERMES_DESKTOP_VARIANT
-  delete process.env.HERMES_PAYLOAD_TAG
-  delete process.env.HERMES_BUILD_COMMIT
-  delete process.env.HERMES_PAYLOAD_VERSION
+  delete process.env.MERCURY_DESKTOP_VARIANT
+  delete process.env.MERCURY_PAYLOAD_TAG
+  delete process.env.MERCURY_BUILD_COMMIT
+  delete process.env.MERCURY_PAYLOAD_VERSION
   vi.resetModules()
 })
 
 async function identityForVariant(variant: string | undefined): Promise<ProductIdentity> {
   if (variant === undefined) {
-    delete process.env.HERMES_DESKTOP_VARIANT
+    delete process.env.MERCURY_DESKTOP_VARIANT
   } else {
-    process.env.HERMES_DESKTOP_VARIANT = variant
+    process.env.MERCURY_DESKTOP_VARIANT = variant
   }
 
   delete require.cache[require.resolve('../product-identity.cjs')]
@@ -67,7 +67,7 @@ test('baked runtime identity never evaluates ambient build selectors', async ():
       platform: 'node',
       format: 'esm',
       write: false,
-      define: { __HERMES_PRODUCT_IDENTITY__: JSON.stringify(identity) }
+      define: { __MERCURY_PRODUCT_IDENTITY__: JSON.stringify(identity) }
     })
 
     const file: string = path.join(dir, 'identity.mjs')
@@ -76,7 +76,7 @@ test('baked runtime identity never evaluates ambient build selectors', async ():
     const actual: unknown = JSON.parse(
       execFileSync(process.execPath, [file], {
         encoding: 'utf8',
-        env: { ...process.env, HERMES_DESKTOP_VARIANT: 'store', HERMES_BUILD_COMMIT: 'a'.repeat(40) }
+        env: { ...process.env, MERCURY_DESKTOP_VARIANT: 'store', MERCURY_BUILD_COMMIT: 'a'.repeat(40) }
       })
     )
 
@@ -88,12 +88,12 @@ test('baked runtime identity never evaluates ambient build selectors', async ():
 
 test('nonstable runtime pins userData before the app name can change', async (): Promise<void> => {
   const stable: ProductIdentity = await identityForVariant('bundled')
-  process.env.HERMES_PAYLOAD_TAG = 'canary.20260818T000000Z-v0.28.0'
+  process.env.MERCURY_PAYLOAD_TAG = 'canary.20260818T000000Z-v0.28.0'
   const canary: ProductIdentity = await identityForVariant('bundled')
   const runtime: { applyDesktopIdentity: typeof applyDesktopIdentity } = await import('./product-identity')
   const root: string = fs.mkdtempSync(path.join(os.tmpdir(), 'identity-userdata-'))
-  const paths: Record<string, string> = { appData: root, userData: path.join(root, 'Hermes') }
-  let name: string = 'Hermes'
+  const paths: Record<string, string> = { appData: root, userData: path.join(root, 'Mercury') }
+  let name: string = 'Mercury'
 
   const app: Parameters<typeof applyDesktopIdentity>[0] = {
     getPath: (key: string): string => paths[key],
@@ -108,7 +108,7 @@ test('nonstable runtime pins userData before the app name can change', async ():
 
   try {
     assert.equal(runtime.applyDesktopIdentity(app, stable), null)
-    assert.equal(paths.userData, path.join(root, 'Hermes'))
+    assert.equal(paths.userData, path.join(root, 'Mercury'))
     assert.equal(runtime.applyDesktopIdentity(app, canary), canary.displayName)
     assert.equal(paths.userData, path.join(paths.appData, canary.appNamePascal))
     assert.equal(name, canary.displayName)
@@ -118,9 +118,9 @@ test('nonstable runtime pins userData before the app name can change', async ():
 })
 
 test.each([
-  [undefined, 'Hermes', 'hermes', 'latest', 'canary'],
-  ['bundled', 'Hermes Agent', 'hermes', 'latest', 'canary'],
-  ['light', 'Hermes Light', 'hermes-light', 'light', 'light-canary']
+  [undefined, 'Mercury', 'mercury', 'latest', 'canary'],
+  ['bundled', 'Mercury Agent', 'mercury', 'latest', 'canary'],
+  ['light', 'Mercury Light', 'mercury-light', 'light', 'light-canary']
 ] as const)(
   '%s separates stable, canary and independent commits',
   async (
@@ -142,8 +142,8 @@ test.each([
       ['', 'abcdef1234567890abcdef1234567890abcdef12', `${cli}-abcdef1`, null],
       ['', '1234567890abcdef1234567890abcdef12345678', `${cli}-1234567`, null]
     ] as const) {
-      process.env.HERMES_PAYLOAD_TAG = tag
-      process.env.HERMES_BUILD_COMMIT = commit
+      process.env.MERCURY_PAYLOAD_TAG = tag
+      process.env.MERCURY_BUILD_COMMIT = commit
       const current: ProductIdentity = await identityForVariant(variant)
       assert.equal(current.channel, expectedChannel)
       assert.equal(current.cliName, expectedCli)
@@ -175,8 +175,8 @@ test.each([
       identities.push(current)
     }
 
-    process.env.HERMES_BUILD_COMMIT = 'not-a-sha'
-    process.env.HERMES_PAYLOAD_TAG = 'v1.2.3'
+    process.env.MERCURY_BUILD_COMMIT = 'not-a-sha'
+    process.env.MERCURY_PAYLOAD_TAG = 'v1.2.3'
     assert.deepEqual(await identityForVariant(variant), stable)
   }
 )
@@ -211,17 +211,17 @@ test('packaging isolates boot metadata and executable names without renaming rel
   const stable: PackagingConfiguration = load()
   assert.equal(stable.extraMetadata.productName || pkg.productName, pkg.productName)
 
-  process.env.HERMES_PAYLOAD_TAG = 'v0.28.0'
-  process.env.HERMES_PAYLOAD_VERSION = '0.28.0+canary.20260818T000000Z'
-  process.env.HERMES_BUILD_COMMIT = ''
+  process.env.MERCURY_PAYLOAD_TAG = 'v0.28.0'
+  process.env.MERCURY_PAYLOAD_VERSION = '0.28.0+canary.20260818T000000Z'
+  process.env.MERCURY_BUILD_COMMIT = ''
   const stableTagConfig: PackagingConfiguration = load()
   assert.equal(stableTagConfig.msix.customManifestPath, 'build/msix-manifest.xml')
   assert.equal(stableTagConfig.artifactName, stable.artifactName)
-  delete process.env.HERMES_PAYLOAD_VERSION
+  delete process.env.MERCURY_PAYLOAD_VERSION
 
   for (const build of ['canary', 'abcdef1234567890abcdef1234567890abcdef12']) {
-    process.env.HERMES_PAYLOAD_TAG = build === 'canary' ? 'canary.20260818T000000Z-v0.28.0' : ''
-    process.env.HERMES_BUILD_COMMIT = build === 'canary' ? '' : build
+    process.env.MERCURY_PAYLOAD_TAG = build === 'canary' ? 'canary.20260818T000000Z-v0.28.0' : ''
+    process.env.MERCURY_BUILD_COMMIT = build === 'canary' ? '' : build
     const identity: ProductIdentity = await identityForVariant('bundled')
     const config: PackagingConfiguration = load()
     // Electron bootstrap gives productName precedence over name. appId alone
@@ -248,7 +248,7 @@ test('packaging isolates boot metadata and executable names without renaming rel
     assert.equal(
       config.artifactName,
       build === 'canary'
-        ? 'HermesBundled-0.28.0_canary.20260818T000000Z-${os}-${arch}.${ext}'
+        ? 'MercuryBundled-0.28.0_canary.20260818T000000Z-${os}-${arch}.${ext}'
         : stable.artifactName
     )
     assert.equal(config.msix.customManifestPath, 'build/msix-manifest.xml')
@@ -259,11 +259,11 @@ test('packaging isolates boot metadata and executable names without renaming rel
       appIdentity: (desktopDir: string) => { name: string; identity: ProductIdentity }
     } = require('../../../scripts/msix-shared.mjs')
 
-    process.env.HERMES_PAYLOAD_VERSION = '0.28.0'
+    process.env.MERCURY_PAYLOAD_VERSION = '0.28.0'
     const artifact: ReturnType<typeof appIdentity> = appIdentity(fileURLToPath(new URL('../', import.meta.url)))
     assert.equal(artifact.name, identity.artifactNamePascal)
     assert.equal(artifact.identity.msixAppIdWithOrg, config.msix.identityName)
-    assert.deepEqual(config.protocols[0].schemes, ['hermes'])
+    assert.deepEqual(config.protocols[0].schemes, ['mercury'])
 
     if (build !== 'canary') {
       assert.equal(config.publish, null)
@@ -272,10 +272,10 @@ test('packaging isolates boot metadata and executable names without renaming rel
   }
 
   // Claimed commit tags keep the product prefix while replacing `+` with `_` in filenames.
-  process.env.HERMES_PAYLOAD_TAG = 'commit.20260818T000000Z-v0.28.0'
-  process.env.HERMES_BUILD_COMMIT = 'abcdef1234567890abcdef1234567890abcdef12'
-  process.env.HERMES_PAYLOAD_VERSION = '0.28.0+commit.20260818T000000Z'
-  assert.equal(load().artifactName, 'HermesBundled-0.28.0_commit.20260818T000000Z-${os}-${arch}.${ext}')
+  process.env.MERCURY_PAYLOAD_TAG = 'commit.20260818T000000Z-v0.28.0'
+  process.env.MERCURY_BUILD_COMMIT = 'abcdef1234567890abcdef1234567890abcdef12'
+  process.env.MERCURY_PAYLOAD_VERSION = '0.28.0+commit.20260818T000000Z'
+  assert.equal(load().artifactName, 'MercuryBundled-0.28.0_commit.20260818T000000Z-${os}-${arch}.${ext}')
 })
 
 test('store inherits the bundled app identity (shared userData) but swaps the MSIX packaging identity', async (): Promise<void> => {
@@ -295,7 +295,7 @@ test('store inherits the bundled app identity (shared userData) but swaps the MS
 })
 
 test('commit builds cannot claim the official Store package; a canary builds one it never submits', async (): Promise<void> => {
-  process.env.HERMES_PAYLOAD_TAG = 'canary.20260818T000000Z-v0.28.0'
+  process.env.MERCURY_PAYLOAD_TAG = 'canary.20260818T000000Z-v0.28.0'
   const canary: ProductIdentity = await identityForVariant('store')
   // The canary runs every stable lane, so it packages the Store bundle too; it keeps its
   // canary app name so the staged package can never pass for a stable one.
@@ -304,8 +304,8 @@ test('commit builds cannot claim the official Store package; a canary builds one
   assert.match(canary.displayName, /Canary$/)
   assert.equal(canary.storeMsix?.identityName, 'NousResearchInc.HermesAgentCanary')
   assert.notEqual(canary.storeMsix?.identityName, 'NousResearchInc.HermesAgent')
-  delete process.env.HERMES_PAYLOAD_TAG
-  process.env.HERMES_BUILD_COMMIT = 'abcdef1234567890abcdef1234567890abcdef12'
+  delete process.env.MERCURY_PAYLOAD_TAG
+  process.env.MERCURY_BUILD_COMMIT = 'abcdef1234567890abcdef1234567890abcdef12'
   await assert.rejects(identityForVariant('store'), /Store.*release tags/)
 })
 

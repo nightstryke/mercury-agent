@@ -22,7 +22,7 @@ test('public files and canonical URLs carry exactly one docs mount', () => {
 });
 
 test('outside URLs and document-local fragments are not localized', () => {
-  for (const href of ['https://example.com/path', 'mailto:hello@example.com', 'hermes://plugin/install?name=sample', '#setup']) {
+  for (const href of ['https://example.com/path', 'mailto:hello@example.com', 'mercury://plugin/install?name=sample', '#setup']) {
     assert.equal(localizedHref(href, 'zh-Hans'), href);
     assert.equal(publicHref(href), href);
   }

@@ -12,7 +12,7 @@ import { TreeGroup } from '@/components/pane-shell/tree/renderer/tree-group'
 import { provideZoneHeader } from '@/components/pane-shell/tree/renderer/zone-header-provider'
 import { $hiddenTreePanes, $layoutTree, $narrowViewport } from '@/components/pane-shell/tree/store'
 import { registry } from '@/contrib/registry'
-import type { HermesConnection } from '@/global'
+import type { MercuryConnection } from '@/global'
 import { en } from '@/i18n/en'
 import { setInterfaceMode } from '@/store/interface-mode'
 import {
@@ -63,7 +63,7 @@ afterEach(() => {
   closeOpenSheet()
   $shellChoice.set(null)
   setInterfaceMode('advanced')
-  delete globalThis.document.documentElement.dataset.hermesDesktopHost
+  delete globalThis.document.documentElement.dataset.mercuryDesktopHost
 })
 
 function renderZone(node = group(['workspace'], { id: 'main' })) {
@@ -286,7 +286,7 @@ it('switches between Simple and Engineer bar controls without remounting the zon
 })
 
 it('keeps a visible chat switcher in Simple mode for stacked group chat tabs and restores the 48px bar in Engineer mode', () => {
-  const groupPaneId = 'plugin-workspace:hermes-bots:group:design-team'
+  const groupPaneId = 'plugin-workspace:mercury-bots:group:design-team'
   const dispose = panes()
   const disposeGroup = registry.register({
     area: 'panes',
@@ -567,7 +567,7 @@ it('Portal CompactTabPicker hides the count for 1 tab and shows a concise count 
   ]
   const origMatchMedia = window.matchMedia
 
-  globalThis.document.documentElement.dataset.hermesDesktopHost = 'browser'
+  globalThis.document.documentElement.dataset.mercuryDesktopHost = 'browser'
   window.matchMedia = (() => ({ addEventListener: () => {}, matches: true, removeEventListener: () => {} })) as unknown as typeof window.matchMedia
   $shellChoice.set(true)
   $widthClass.set('compact')
@@ -608,7 +608,7 @@ it('Portal CompactTabPicker keeps the full "1 tab" count once a touch window cro
 
   const origMatchMedia = window.matchMedia
 
-  globalThis.document.documentElement.dataset.hermesDesktopHost = 'browser'
+  globalThis.document.documentElement.dataset.mercuryDesktopHost = 'browser'
   window.matchMedia = (() => ({ addEventListener: () => {}, matches: true, removeEventListener: () => {} })) as unknown as typeof window.matchMedia
   $shellChoice.set(true)
   $widthClass.set('compact')
@@ -641,7 +641,7 @@ it('Classic CompactTabPicker keeps its "N tabs" count at compact touch widths (H
 
   const origMatchMedia = window.matchMedia
 
-  globalThis.document.documentElement.dataset.hermesDesktopHost = 'browser'
+  globalThis.document.documentElement.dataset.mercuryDesktopHost = 'browser'
   window.matchMedia = (() => ({ addEventListener: () => {}, matches: true, removeEventListener: () => {} })) as unknown as typeof window.matchMedia
   $shellChoice.set(false)
   $widthClass.set('compact')
@@ -705,7 +705,7 @@ it('does not append a duplicate WCO flex spacer beside Engineer controls on Wind
     nativeChrome: { end: 138, start: 0, top: 60 },
     nativeOverlayWidth: 138,
     windowButtonPosition: null
-  } as HermesConnection)
+  } as MercuryConnection)
 
   stubMenuDomApis()
   stubResizeObserver()
@@ -1077,7 +1077,7 @@ it('Simple mode: a page or plugin workspace tab keeps the right-sidebar toggle i
     const origMatchMedia = window.matchMedia
 
     window.matchMedia = (() => ({ addEventListener: () => {}, matches: true, removeEventListener: () => {} })) as unknown as typeof window.matchMedia
-    globalThis.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    globalThis.document.documentElement.dataset.mercuryDesktopHost = 'browser'
     $narrowViewport.set(true)
 
     try {

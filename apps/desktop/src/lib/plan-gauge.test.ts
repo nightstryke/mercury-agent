@@ -1,4 +1,4 @@
-import type { PlanUsage } from '@hermes/shared'
+import type { PlanUsage } from '@mercury/shared'
 import { describe, expect, it } from 'vitest'
 
 import { planGaugeFromPlanUsage } from './plan-gauge'

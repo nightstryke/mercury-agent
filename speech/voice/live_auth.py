@@ -66,7 +66,7 @@ class EngineAccess:
     account: str  # the sign-in: "ChatGPT", "your xAI account (SuperGrok / X Premium+)"
     vendor: str  # whose API key: "OpenAI"
     config_key: str  # "voice.gpt_live.auth"
-    sign_in: str  # the CLI sign-in: "hermes auth add openai-codex"
+    sign_in: str  # the CLI sign-in: "mercury auth add openai-codex"
 
 
 class VendorRefusal(Exception):

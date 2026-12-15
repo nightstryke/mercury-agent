@@ -63,8 +63,8 @@ interface SiblingPageReport {
   }>
 }
 
-function seedRoutines(hermesHome: string) {
-  const cronDir = join(hermesHome, 'cron')
+function seedRoutines(mercuryHome: string) {
+  const cronDir = join(mercuryHome, 'cron')
   mkdirSync(cronDir, { recursive: true })
   writeFileSync(
     join(cronDir, 'jobs.json'),
@@ -455,8 +455,8 @@ test('HADESK-423: Library All tab sections keep full content height without File
   }
 
   await withWebapp('webapp-library-all-overlap', async (sandbox, provider, browser) => {
-    seedUiPreferences(sandbox.hermesHome, { 'hermes.desktop.guidance.v1': JSON.stringify(GUIDANCE) })
-    seedRoutines(sandbox.hermesHome)
+    seedUiPreferences(sandbox.mercuryHome, { 'mercury.desktop.guidance.v1': JSON.stringify(GUIDANCE) })
+    seedRoutines(sandbox.mercuryHome)
 
     const { files, images } = writeLibraryFixtures(sandbox.root)
     const mediaLines = [...images, ...files].map(file => `MEDIA:${file}`).join('\n')
@@ -476,7 +476,7 @@ test('HADESK-423: Library All tab sections keep full content height without File
     })
 
     await context.addInitScript(() => {
-      localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('mercury:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const page = await context.newPage()

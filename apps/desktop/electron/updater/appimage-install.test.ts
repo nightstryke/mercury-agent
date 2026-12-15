@@ -29,7 +29,7 @@ afterEach((): void => {
 function app(): AppAdapter {
   return {
     version: '0.99.0',
-    name: 'Hermes',
+    name: 'Mercury',
     isPackaged: true,
     appUpdateConfigPath: path.join(dir, 'app-update.yml'),
     userDataPath: dir,
@@ -89,8 +89,8 @@ function crossDevice(): void {
   })
 }
 
-it('replaces an unversioned AppImage in place and relaunches it through Hermes, not a direct spawn', () => {
-  const { old, installed, relaunch, errors } = install('Hermes.AppImage', 'Hermes-0.99.1-linux-arm64.AppImage')
+it('replaces an unversioned AppImage in place and relaunches it through Mercury, not a direct spawn', () => {
+  const { old, installed, relaunch, errors } = install('Mercury.AppImage', 'Hermes-0.99.1-linux-arm64.AppImage')
   expect(errors).toEqual([])
   expect(installed).toBe(true)
   expect(fs.readFileSync(old, 'utf8')).toBe('new build')
@@ -122,7 +122,7 @@ it('installs over an APPIMAGE path spelled with ./ that already has the download
 
 it('keeps the previous AppImage when the cached download disappears before install', () => {
   const { old, installed, relaunch, errors } = install(
-    'Hermes.AppImage',
+    'Mercury.AppImage',
     'Hermes-0.99.1-linux-arm64.AppImage',
     'missing-download'
   )
@@ -152,7 +152,7 @@ it('copies a download from another filesystem beside the AppImage, then swaps it
   crossDevice()
 
   const { old, downloaded, installed, relaunch, errors } = install(
-    'Hermes.AppImage',
+    'Mercury.AppImage',
     'Hermes-0.99.1-linux-arm64.AppImage'
   )
 
@@ -161,7 +161,7 @@ it('copies a download from another filesystem beside the AppImage, then swaps it
   expect(fs.readFileSync(old, 'utf8')).toBe('new build')
   expect(fs.statSync(old).mode & 0o111).toBe(0o111)
   expect(fs.existsSync(downloaded)).toBe(false)
-  expect(fs.readdirSync(path.dirname(old))).toEqual(['Hermes.AppImage'])
+  expect(fs.readdirSync(path.dirname(old))).toEqual(['Mercury.AppImage'])
   expect(relaunch).toHaveBeenCalledWith(old, expect.any(Object))
 })
 
@@ -173,7 +173,7 @@ it('keeps the AppImage whole when the disk fills while copying from another file
   })
 
   const { old, downloaded, installed, relaunch, errors } = install(
-    'Hermes.AppImage',
+    'Mercury.AppImage',
     'Hermes-0.99.1-linux-arm64.AppImage'
   )
 
@@ -182,7 +182,7 @@ it('keeps the AppImage whole when the disk fills while copying from another file
   expect(relaunch).not.toHaveBeenCalled()
   expect(fs.readFileSync(old, 'utf8')).toBe('old build')
   expect(fs.readFileSync(downloaded, 'utf8')).toBe('new build')
-  expect(fs.readdirSync(path.dirname(old))).toEqual(['Hermes.AppImage'])
+  expect(fs.readdirSync(path.dirname(old))).toEqual(['Mercury.AppImage'])
 })
 
 it('keeps the AppImage and the download, and no staging copy, when a cross-filesystem swap fails', () => {

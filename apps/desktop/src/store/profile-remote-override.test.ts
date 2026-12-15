@@ -13,7 +13,7 @@ import {
 const getConnectionConfig = vi.fn()
 
 beforeEach(() => {
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'mercuryDesktop', {
     configurable: true,
     value: { getConnectionConfig }
   })

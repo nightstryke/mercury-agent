@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@hermes/shared'
+import { LOCAL_CONNECTION_ID } from '@mercury/shared'
 import { useEffect } from 'react'
 
 import { activateWakeIndicator } from '@/lib/wake-indicator'

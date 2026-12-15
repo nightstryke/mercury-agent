@@ -1,4 +1,4 @@
-import { JsonRpcGatewayError } from '@hermes/shared/json-rpc-channel'
+import { JsonRpcGatewayError } from '@mercury/shared/json-rpc-channel'
 import { beforeEach, expect, it, vi } from 'vitest'
 
 import { createSlashHandler } from '../app/createSlashHandler.js'
@@ -228,7 +228,7 @@ it('/undo and /retry while a turn runs print main\'s stop-first text, not the ba
     slash(`/${command}`)
     await flush()
     expect(sys).toHaveBeenLastCalledWith(
-      `session busy — Hermes is still replying. Stop the current reply first (Stop button, or Ctrl+C in a terminal), then run /${command}.`
+      `session busy — Mercury is still replying. Stop the current reply first (Stop button, or Ctrl+C in a terminal), then run /${command}.`
     )
   }
 

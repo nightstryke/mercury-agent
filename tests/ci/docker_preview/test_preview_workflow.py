@@ -151,7 +151,7 @@ def github(**overrides: Any) -> dict:
         "run_id": 77, "run_attempt": "1", "workflow_sha": WORKFLOW_SHA, "token": "***",
         "event": {"action": "created", "comment": {"body": f"/preview {HEAD_SHA}", "user": {"login": "octocat"}},
                   "issue": {"number": PR, "pull_request": {"url": "https://api.github.com/x"}},
-                  "repository": {"full_name": REPOSITORY, "name": "hermes-agent"}},
+                  "repository": {"full_name": REPOSITORY, "name": "mercury-agent"}},
     }
     base.update(overrides)
     return base
@@ -520,8 +520,8 @@ def test_auth_runs_for_a_preview_comment_on_an_upstream_pull_request():
 
 @pytest.mark.parametrize("gh", [
     pytest.param({"event": event(issue={"number": PR})}, id="issue, not a pull request"),
-    pytest.param({"repository": "someone/hermes-agent", "repository_owner": "someone",
-                  "event": event(repository={"full_name": "someone/hermes-agent", "name": "hermes-agent"})},
+    pytest.param({"repository": "someone/mercury-agent", "repository_owner": "someone",
+                  "event": event(repository={"full_name": "someone/mercury-agent", "name": "mercury-agent"})},
                  id="fork repository"),
     pytest.param({"repository": "NousResearch/other", "repository_owner": "NousResearch",
                   "event": event(repository={"full_name": "NousResearch/other", "name": "other"})},
@@ -695,7 +695,7 @@ def test_the_image_is_built_offline_into_an_oci_archive_with_the_trusted_labels(
     # Exactly this argv: no --allow, --network, --secret, --ssh, --build-context, cache, --push, --load.
     assert build_argv(variant, tmp_path) == [
         "buildx", "build", "--platform", "linux/amd64", "--file", f"{rt}/src/Dockerfile",
-        "--build-arg", f"HERMES_BOT_DESKTOP={desktop}", "--provenance=false", "--sbom=false",
+        "--build-arg", f"MERCURY_BOT_DESKTOP={desktop}", "--provenance=false", "--sbom=false",
         *itertools.chain.from_iterable(("--label", f"{k}={v}") for k, v in labels.items()),
         "--output", f"type=oci,dest={rt}/out/{variant}.oci.tar", f"{rt}/src",
     ]
@@ -802,7 +802,7 @@ def test_build_and_report_output_nothing():
 # Exact retired names: the publish concurrency group docker-preview-publish-pr-<N> is not one.
 RETIRED_IN_PREVIEW = re.compile(
     r"labeled|'preview-image'|preview-image([^-s]|$)|preview-publish-approval|docker-preview-cleanup"
-    r"|azurecr|hermesagentpreviews|\bACR_|PREVIEW_AUTH_|(?<![\w-])preview-auth(?![\w-])"
+    r"|azurecr|mercuryagentpreviews|\bACR_|PREVIEW_AUTH_|(?<![\w-])preview-auth(?![\w-])"
     r"|(?<![\w-])preview-publish(?![\w-])", re.IGNORECASE)
 # Docker Hub's lowercase image name; the GitHub repository NousResearch/hermes-agent is fine.
 DOCKER_HUB_IMAGE = re.compile(r"nousresearch/hermes-agent")
@@ -923,7 +923,7 @@ def test_the_setup_section_has_no_retired_or_unrelated_instructions(word):
 
 
 @pytest.mark.parametrize("retired", [
-    r"azurecr", r"hermesagentpreviews", r"acr purge", r"\bACR_", r"PREVIEW_AUTH_", r"(?<![\w-])preview-auth(?![\w-])",
+    r"azurecr", r"mercuryagentpreviews", r"acr purge", r"\bACR_", r"PREVIEW_AUTH_", r"(?<![\w-])preview-auth(?![\w-])",
     r"(?<![\w-])preview-publish(?![\w-])",
 ])
 def test_the_setup_section_names_no_retired_registry_environment_or_secret(retired):

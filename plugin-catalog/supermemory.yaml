@@ -6,7 +6,7 @@ description: Supermemory semantic long-term memory provider — profile recall, 
 maintainer: supermemoryai
 tier: community
 category: memory
-requires_hermes: ">=0.22.0"
+requires_mercury: ">=0.22.0"
 docs_url: https://github.com/supermemoryai/hermes-supermemory#readme
 capabilities:
   provides_tools: []

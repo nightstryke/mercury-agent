@@ -15,7 +15,7 @@ import {
   userDeviceDeclaration,
   type UserDeviceMode,
   type UserDeviceState
-} from '@hermes/shared'
+} from '@mercury/shared'
 import { atom } from 'nanostores'
 
 import { hostHas } from '@/lib/host-capabilities'
@@ -25,7 +25,7 @@ import type { UserDeviceBridge } from '../../electron/user-device/bridge-types'
 export const $userDevice = atom<UserDeviceState | null>(null)
 
 export function userDeviceBridge(): UserDeviceBridge | undefined {
-  return hostHas('userDeviceExecution') ? window.hermesDesktop?.userDevice : undefined
+  return hostHas('userDeviceExecution') ? window.mercuryDesktop?.userDevice : undefined
 }
 
 interface DeviceDeclarer {

@@ -25,16 +25,16 @@ def provider():
 
 @pytest.fixture
 def make_scenario(provider, tmp_path, monkeypatch):
-    """Build a Scenario with its own HERMES_HOME/state.db; closes every agent + DB at teardown."""
+    """Build a Scenario with its own MERCURY_HOME/state.db; closes every agent + DB at teardown."""
     server, dispatch = provider
     made: list[Scenario] = []
 
     def make(mode: str = "good", *, extra: str = "", platform: str = "cli", window: int | None = None,
-             threshold_tokens: int = THRESHOLD_TOKENS, name: str = "hermes_home") -> Scenario:
-        # The hermetic root conftest already isolates HERMES_HOME per test; HOME stays put because the
-        # state.db live-system guard treats $HOME/.hermes as production.
-        hermes_home = tmp_path / name
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+             threshold_tokens: int = THRESHOLD_TOKENS, name: str = "mercury_home") -> Scenario:
+        # The hermetic root conftest already isolates MERCURY_HOME per test; HOME stays put because the
+        # state.db live-system guard treats $HOME/.mercury as production.
+        mercury_home = tmp_path / name
+        monkeypatch.setenv("MERCURY_HOME", str(mercury_home))
         slow = mode == "slow"
         if slow:
             # The compression request timeout has a 300 s production floor; pin it (and the host idle
@@ -43,9 +43,9 @@ def make_scenario(provider, tmp_path, monkeypatch):
 
             monkeypatch.setattr(aux, "_COMPRESSION_TIMEOUT_FLOOR_SECONDS", SLOW_SUMMARY_TIMEOUT_SECONDS)
             extra += f"  context_timeout_seconds: {SLOW_SUMMARY_TIMEOUT_SECONDS}\n"
-        write_home(hermes_home, server.base_url,
+        write_home(mercury_home, server.base_url,
                    compaction_config(extra=extra, slow=slow, threshold_tokens=threshold_tokens))
-        sc = Scenario(server=server, dispatch=dispatch, home=hermes_home, mode=mode, platform=platform, window=window)
+        sc = Scenario(server=server, dispatch=dispatch, home=mercury_home, mode=mode, platform=platform, window=window)
         made.append(sc)
         return sc
 

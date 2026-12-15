@@ -256,7 +256,7 @@ class WebhookAdapter(BasePlatformAdapter):
     serves_profile_prefix: bool = True
 
     def __init__(self, config: PlatformConfig):
-        from hermes_constants import get_routing_process_hermes_home
+        from mercury_constants import get_routing_process_mercury_home
 
         super().__init__(config, Platform.WEBHOOK)
         extra = config.extra
@@ -266,8 +266,8 @@ class WebhookAdapter(BasePlatformAdapter):
         self._global_secret: str = extra.get("secret", "")
         self._static_routes: dict[str, dict] = extra.get("routes", {})
         # Durable admission reloads routes under the target profile, and an embedding host may
-        # mirror a served profile into HERMES_HOME; the store belongs to the launch listener.
-        self._subscriptions_path = get_routing_process_hermes_home() / _DYNAMIC_ROUTES_FILENAME
+        # mirror a served profile into MERCURY_HOME; the store belongs to the launch listener.
+        self._subscriptions_path = get_routing_process_mercury_home() / _DYNAMIC_ROUTES_FILENAME
         self._dynamic_routes: dict[str, dict] = {}
         self._dynamic_routes_stat: Optional[tuple] = None
         self._routes: dict[str, dict] = dict(self._static_routes)
@@ -447,7 +447,7 @@ class WebhookAdapter(BasePlatformAdapter):
 
     def toolsets_for_source(self, source) -> Optional[list[str]]:
         """Per-route ``toolsets`` override (config.yaml or a manual key in webhook_subscriptions.json —
-        deliberately NOT settable via `hermes webhook subscribe`, so an agent-created subscription
+        deliberately NOT settable via `mercury webhook subscribe`, so an agent-created subscription
         cannot self-grant tools). Keyed on ``user_id`` (exactly ``webhook:{route}`` as authenticated), not
         ``chat_id``, whose caller-supplied delivery id and ``:``-bearing route names make any split ambiguous
         (GHSA-2fmg-cjqm-hhrj)."""
@@ -484,7 +484,7 @@ class WebhookAdapter(BasePlatformAdapter):
             return False
         if not is_dispatchable_target(deliver := route.get("deliver", "log")):
             logger.warning("[webhook] Dynamic route '%s' skipped: unknown delivery target %r. "
-                           "Run `hermes webhook list` for a repair command that keeps its settings.", name, deliver)
+                           "Run `mercury webhook list` for a repair command that keeps its settings.", name, deliver)
             return False
         try:
             # Hot-reloaded from the request handler: a malformed block must skip the route, not 500 the request.
@@ -561,12 +561,12 @@ class WebhookAdapter(BasePlatformAdapter):
             # Only a self-referential prefix may fall through to the bare route; anything else fails
             # closed (silently ignoring the prefix served the owner's routes under another profile's URL).
             with suppress(Exception):
-                from hermes_cli.profiles import profile_matches_home
+                from mercury_cli.profiles import profile_matches_home
                 if profile_matches_home(profile):
                     return None
             return _PROFILE_REJECTED
         try:
-            from hermes_cli.profiles import profiles_to_serve
+            from mercury_cli.profiles import profiles_to_serve
             served = {name for name, _ in profiles_to_serve(multiplex=True)}
         except Exception:
             return _PROFILE_REJECTED
@@ -588,7 +588,7 @@ class WebhookAdapter(BasePlatformAdapter):
             from tui_gateway.launch_profile_policy import launch_profile_scope_if_multiplexed
             return launch_profile_scope_if_multiplexed()
         from gateway.run import _profile_runtime_scope
-        from hermes_cli.profiles import get_profile_dir
+        from mercury_cli.profiles import get_profile_dir
         return _profile_runtime_scope(get_profile_dir(profile))
 
     async def _read_authenticated_body(self, request: web.Request, route_name: str, route_config: dict
@@ -1123,8 +1123,8 @@ class WebhookAdapter(BasePlatformAdapter):
         try:
             target_platform = Platform(platform_name)
         except ValueError:
-            from hermes_cli.left_core_migration import platform_install_hint
-            from hermes_cli.profiles import get_profile_dir
+            from mercury_cli.left_core_migration import platform_install_hint
+            from mercury_cli.profiles import get_profile_dir
             # The routed profile's plugin state and commands, read from its home: entering its runtime scope
             # here would resolve its secrets on the event loop just to word an error.
             hint = platform_install_hint(platform_name, get_profile_dir(profile) if profile else None)

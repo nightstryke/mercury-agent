@@ -10,14 +10,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import hermes_yaml
+import mercury_yaml
 
 WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "install-e2e.yml"
 CHECK = "Check the dispatched commit"
 
 
 def _jobs() -> dict:
-    return hermes_yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
+    return mercury_yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
 
 
 def _needs(job: dict) -> set[str]:

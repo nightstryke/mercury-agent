@@ -6,7 +6,7 @@ description: "OCI Generative AI models (OpenAI GPT and gpt-oss, xAI Grok, Google
 maintainer: fede-kamel
 tier: community
 category: models
-requires_hermes: ">=0.23.3"
+requires_mercury: ">=0.23.3"
 docs_url: https://github.com/fede-kamel/hermes-oci-provider#readme
 version: "1.0.0"
 platforms: []

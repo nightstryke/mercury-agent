@@ -1,5 +1,5 @@
-import type { BillingBlock } from '@hermes/shared/billing'
-import type { UsageLimit } from '@hermes/shared/plan-usage'
+import type { BillingBlock } from '@mercury/shared/billing'
+import type { UsageLimit } from '@mercury/shared/plan-usage'
 
 import { t } from '../i18n/runtime.js'
 

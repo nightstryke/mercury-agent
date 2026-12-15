@@ -4,7 +4,7 @@ import { type ReactElement, useState } from 'react'
 import { resolveOwnerNow } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { SegmentedControl } from '@/components/ui/segmented-control'
-import type { HermesConnection } from '@/global'
+import type { MercuryConnection } from '@/global'
 import { useI18n } from '@/i18n'
 import { openExternalLink } from '@/lib/external-link'
 import { triggerHaptic } from '@/lib/haptics'
@@ -44,7 +44,7 @@ interface SourceUpdateChannelRowProps {
   title?: string
 }
 
-const connectionScope = (conn: HermesConnection | null): string =>
+const connectionScope = (conn: MercuryConnection | null): string =>
   `${conn?.mode ?? ''}|${conn?.baseUrl ?? ''}|${conn?.connectionId ?? ''}`
 
 function SourceUpdateChannelRow({ saved, target, title }: SourceUpdateChannelRowProps): ReactElement {

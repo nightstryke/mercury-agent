@@ -24,7 +24,7 @@ from typing import Any, Callable, Iterable, Optional
 
 logger = logging.getLogger(__name__)
 
-SCALE_TO_ZERO_ENV = "HERMES_SCALE_TO_ZERO"  # stamped by NAS when the Labs toggle is on
+SCALE_TO_ZERO_ENV = "MERCURY_SCALE_TO_ZERO"  # stamped by NAS when the Labs toggle is on
 FLY_APP_NAME_ENV = "FLY_APP_NAME"  # Fly-injected identity; both needed for self_suspend_available()
 FLY_MACHINE_ID_ENV = "FLY_MACHINE_ID"
 # Local flaps (Fly Machines API) socket; POST .../suspend freezes THIS machine.
@@ -109,7 +109,7 @@ def profile_has_durable_work(home: Path, *, now: float) -> bool:
 
     The dashboard can run a turn in a process other than the gateway, and that turn outlives its
     client's heartbeat. Read-only: never creates a store or reclaims another process's work."""
-    from hermes_cli.sqlite_safe_read import connect_tracked
+    from mercury_cli.sqlite_safe_read import connect_tracked
     from process_identity import holder_process_is_dead
     from sqlite_support import read_only_db_uri
 
@@ -137,13 +137,13 @@ def profile_has_durable_work(home: Path, *, now: float) -> bool:
 
 
 def has_durable_work() -> bool:
-    from hermes_cli.profiles import profiles_to_serve
-    from hermes_constants import get_process_hermes_home
+    from mercury_cli.profiles import profiles_to_serve
+    from mercury_constants import get_process_mercury_home
 
     # Suspension freezes every process, including work in a standalone or parked profile's
     # dashboard. Enumerate this install, ignoring any request's scope.
     homes = {home for _name, home in profiles_to_serve(True, include_standalone=True, include_parked=True)}
-    homes.add(get_process_hermes_home())
+    homes.add(get_process_mercury_home())
     now = time.time()
     return any(profile_has_durable_work(home, now=now) for home in homes)
 
@@ -188,15 +188,15 @@ def gateway_is_idle(runner) -> bool:
     )
 
 
-def dashboard_client_heartbeat_path(hermes_home: Optional[os.PathLike | str] = None):
-    """Path of the dashboard-client liveness marker under the process's own HERMES_HOME.
+def dashboard_client_heartbeat_path(mercury_home: Optional[os.PathLike | str] = None):
+    """Path of the dashboard-client liveness marker under the process's own MERCURY_HOME.
 
     One marker per process, never per profile scope: the gateway's idle watcher reads it with no
     override, so a socket served in a secondary profile's scope must stamp the same file."""
-    if hermes_home is None:
-        from hermes_constants import get_process_hermes_home
-        hermes_home = get_process_hermes_home()
-    return Path(hermes_home) / DASHBOARD_CLIENT_HEARTBEAT_REL
+    if mercury_home is None:
+        from mercury_constants import get_process_mercury_home
+        mercury_home = get_process_mercury_home()
+    return Path(mercury_home) / DASHBOARD_CLIENT_HEARTBEAT_REL
 
 
 def touch_dashboard_client_heartbeat(path: Optional[os.PathLike | str] = None) -> bool:

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { StableNavigateProvider } from '@/app/stable-navigate'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { RootTooltipProvider } from '@/components/ui/tooltip'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/mercury'
 import { $fleetRoster } from '@/store/fleet-roster'
 import { $activeGatewayProfile } from '@/store/profile'
 import {
@@ -59,9 +59,9 @@ vi.mock('@/store/projects', async importOriginal => ({
   refreshProjectTree: vi.fn(async () => undefined),
   scanAndRecordRepos: vi.fn(async () => undefined)
 }))
-vi.mock('@/plugins/hermes-bots/roster-actions', () => ({ openRosterBot: vi.fn(async () => true) }))
-vi.mock('@/plugins/hermes-bots/create-dialog', () => ({ CreateGroupChatDialog: () => null }))
-vi.mock('@/plugins/hermes-bots/i18n', async original =>
+vi.mock('@/plugins/mercury-bots/roster-actions', () => ({ openRosterBot: vi.fn(async () => true) }))
+vi.mock('@/plugins/mercury-bots/create-dialog', () => ({ CreateGroupChatDialog: () => null }))
+vi.mock('@/plugins/mercury-bots/i18n', async original =>
   (await import('@/test/bots-screen-mocks')).botsI18nMock(original)
 )
 
@@ -189,7 +189,7 @@ describe('PortalSidebar session click', () => {
     const to = SESSIONS[SESSIONS.length - 1].id
 
     act(() => {
-      window.dispatchEvent(new Event('hermes:focus-session-search'))
+      window.dispatchEvent(new Event('mercury:focus-session-search'))
     })
     act(() => {
       fireEvent.change(container.querySelector<HTMLInputElement>('input[type="search"], input[aria-label]')!, {

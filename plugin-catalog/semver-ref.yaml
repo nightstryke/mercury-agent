@@ -6,7 +6,7 @@ description: "@semver: context references that explain semantic versions and npm
 maintainer: olric3015
 tier: community
 category: tools
-requires_hermes: ">=0.21.5"
+requires_mercury: ">=0.21.5"
 docs_url: https://github.com/olric3015/hermes-plugins/tree/main/semver-ref
 version: "1.0.0"
 image: https://raw.githubusercontent.com/olric3015/hermes-plugins/64556252a867a0dca5fcee1a45f3e3018c68a864/docs/semver-ref-card.png

@@ -10,7 +10,7 @@ exemptions are held to their own contract instead of being trusted: a public rou
 GET-only or refuses an uncredentialed call by its own mechanism (``/api/cron/fire`` verifies a
 NAS-minted JWT), and no public response carries the sandbox's secrets.
 
-Every credential channel is probed per route: the ``X-Hermes-Session-Token`` header, the legacy
+Every credential channel is probed per route: the ``X-Mercury-Session-Token`` header, the legacy
 ``Authorization: Bearer``, and the ``?token=`` query string. The query channel exists only for
 download links (no header can ride on a URL the OS shell opens), so the REAL token in ``?token=``
 must be refused everywhere else.
@@ -38,8 +38,8 @@ pytestmark = pytest.mark.skipif(not sys.platform.startswith("linux"), reason="PO
 _INVENTORY = r"""
 import json
 from fastapi.routing import APIRoute, APIWebSocketRoute
-from hermes_cli.web_server import app
-from hermes_cli.dashboard_auth.public_paths import PUBLIC_API_PATHS
+from mercury_cli.web_server import app
+from mercury_cli.dashboard_auth.public_paths import PUBLIC_API_PATHS
 http = sorted({(m, r.path) for r in app.routes if isinstance(r, APIRoute) for m in r.methods if m != "HEAD"})
 ws = sorted({r.path for r in app.routes if isinstance(r, APIWebSocketRoute)})
 print(json.dumps({"http": http, "ws": ws, "public": sorted(PUBLIC_API_PATHS)}))
@@ -52,13 +52,13 @@ _CHAT_WS = ("/api/ws", "/api/events", "/api/console")  # accept a token-bearing 
 # download URL opened outside the SPA may carry the token in its query string.
 _QUERY_TOKEN_ROUTES = frozenset({"/api/files/download"})
 # ``/api/peer/`` is opened only by a peer pass minted for this agent, never by the session token
-# (``hermes_cli.dashboard_auth.peer_pass``, 3dbdf864026d). With no pass provider registered (this
+# (``mercury_cli.dashboard_auth.peer_pass``, 3dbdf864026d). With no pass provider registered (this
 # sandbox) it answers 404 ``peer_access_unavailable``, the same bit ``/api/status`` publishes as
 # ``peer_access: 0``; with one, a missing or wrong pass is 401. Held to that by its own test below.
 _PEER_PREFIX = "/api/peer/"
 _PEER_REFUSALS = {401: "unauthenticated", 404: "peer_access_unavailable"}
-# ``/api/pool/claim`` is opened only by an unclaimed warm-pool slot's ``HERMES_POOL_CLAIM_SECRET``
-# launch secret, never by the dashboard session token (``hermes_cli.pool_claim``). On an ordinary
+# ``/api/pool/claim`` is opened only by an unclaimed warm-pool slot's ``MERCURY_POOL_CLAIM_SECRET``
+# launch secret, never by the dashboard session token (``mercury_cli.pool_claim``). On an ordinary
 # instance (no launch secret, like this sandbox) it answers 404 ``{"detail": "Not Found"}`` for
 # every credential. Held to that contract by its own test below.
 _POOL_CLAIM_PATH = "/api/pool/claim"
@@ -152,7 +152,7 @@ def test_peer_route_refuses_every_credential_but_a_peer_pass(dash: H.Dashboard, 
 
 def test_pool_claim_route_refuses_every_credential_on_ordinary_instance(dash: H.Dashboard, inventory: dict) -> None:
     """The warm-pool claim exemption is held to its own contract: on an ordinary instance without
-    ``HERMES_POOL_CLAIM_SECRET``, every method with every bad credential AND with the dashboard's
+    ``MERCURY_POOL_CLAIM_SECRET``, every method with every bad credential AND with the dashboard's
     real session token answers 404 ``Not Found`` (never 2xx/409/5xx)."""
     pool_routes = [(m, p) for m, p in inventory["http"] if p == _POOL_CLAIM_PATH]
     assert pool_routes, f"no {_POOL_CLAIM_PATH} route mounted: the exemption is stale"

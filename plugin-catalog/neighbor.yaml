@@ -6,7 +6,7 @@ description: "Look nearby. Build on what's there. A gentle, sub-millisecond loca
 maintainer: cygnostik
 tier: community
 category: tools
-requires_hermes: ">=0.23.2"
+requires_mercury: ">=0.23.2"
 version: "1.0.0"
 docs_url: https://github.com/cygnostik/hermes-neighbor#readme
 readme: true

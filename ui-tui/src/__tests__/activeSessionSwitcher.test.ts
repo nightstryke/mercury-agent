@@ -1,5 +1,5 @@
-import type { SessionListRow } from '@hermes/shared/gateway-events'
-import type { SessionActiveItem } from '@hermes/shared/gateway-types'
+import type { SessionListRow } from '@mercury/shared/gateway-events'
+import type { SessionActiveItem } from '@mercury/shared/gateway-types'
 import { describe, expect, it } from 'vitest'
 
 import {

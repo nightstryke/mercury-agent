@@ -5,7 +5,7 @@ description: Shows how much of your Claude or Codex usage window is left as one 
 maintainer: Fadhil-Sabar
 tier: community
 category: tools
-requires_hermes: ">=0.23.1"
+requires_mercury: ">=0.23.1"
 version: "0.2.0"
 title: Usage Watch
 readme: true

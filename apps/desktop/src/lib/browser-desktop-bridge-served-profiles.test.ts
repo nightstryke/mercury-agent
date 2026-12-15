@@ -9,7 +9,7 @@ import { clearWebappSession, seedWebappSession } from '@/test/webapp-session'
 import { installBrowserDesktopBridge } from './browser-desktop-bridge'
 import { resolveDesktopGatewayWsUrl } from './gateway-ws-url'
 
-type ServedWindow = Window & { __HERMES_DASHBOARD_PROFILE__?: string; hermesDesktop?: Window['hermesDesktop'] }
+type ServedWindow = Window & { __MERCURY_DASHBOARD_PROFILE__?: string; mercuryDesktop?: Window['mercuryDesktop'] }
 
 const win = window as unknown as ServedWindow
 
@@ -45,11 +45,11 @@ const callsTo = (fetchMock: ReturnType<typeof stubGateway>, path: string) =>
   fetchMock.mock.calls.filter(([url]) => url.pathname.endsWith(path)).length
 
 function installServedBridge(launchProfile = 'default') {
-  win.__HERMES_DASHBOARD_PROFILE__ = launchProfile
+  win.__MERCURY_DASHBOARD_PROFILE__ = launchProfile
   seedWebappSession('served-token')
   expect(installBrowserDesktopBridge()).toBe(true)
 
-  return win.hermesDesktop!
+  return win.mercuryDesktop!
 }
 
 // The refusals below are classic's wording (`main`'s); shell-copy.test.ts covers the redesign's.
@@ -58,10 +58,10 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  delete win.__HERMES_DASHBOARD_PROFILE__
+  delete win.__MERCURY_DASHBOARD_PROFILE__
   clearWebappSession()
-  Reflect.deleteProperty(win, 'hermesDesktop')
-  document.documentElement.removeAttribute('data-hermes-desktop-host')
+  Reflect.deleteProperty(win, 'mercuryDesktop')
+  document.documentElement.removeAttribute('data-mercury-desktop-host')
   $connection.set(null)
   vi.useRealTimers()
   vi.unstubAllGlobals()

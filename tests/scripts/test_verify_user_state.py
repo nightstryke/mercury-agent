@@ -2,7 +2,7 @@
 
 tests/install/e2e-assets/verify-user-state.py is the standalone hook the
 install/update E2E drivers call around a real upgrade. These tests exercise it
-against a real temp HERMES_HOME (real files, real sqlite databases) — no
+against a real temp MERCURY_HOME (real files, real sqlite databases) — no
 source-reading, no filesystem mocks.
 
 The contract under test: an upgrade may ADD state and may rewrite config.yaml
@@ -115,7 +115,7 @@ def _write(path, text):
 def test_a_rebuilt_profile_cache_is_advisory_but_its_kept_subdirs_stay_judged(tmp_path, external):
     # profiles/<p>/cache/schema_columns.json is rewritten whenever a release changes
     # the session schema, so it must not fail the check; the citations ledger under
-    # the same cache/ is durable (hermes_cli/backup.py keeps it), so losing it must.
+    # the same cache/ is durable (mercury_cli/backup.py keeps it), so losing it must.
     home = _home(tmp_path)
     profiles_dir = str(tmp_path / "ext-profiles") if external else None
     base = profiles_dir or os.path.join(home, "profiles")
@@ -596,7 +596,7 @@ def test_any_sqlite_database_is_judged_by_rows_not_bytes(tmp_path):
 # --- retired provider vars ---------------------------------------------------
 
 def test_retired_env_vars_come_from_the_migration_source(tmp_path):
-    """The set is read from hermes_cli/config_migrations.py, not invented here.
+    """The set is read from mercury_cli/config_migrations.py, not invented here.
 
     The 12 -> 13 migration clears LLM_MODEL/OPENAI_MODEL: the old setup wizard
     wrote them and nothing reads them now. A verifier carrying its own copy of
@@ -679,7 +679,7 @@ def _write_good_backup(base_dir, stamp, body="model: a\n"):
 @pytest.mark.parametrize("name", ["work", "profiles"])
 @pytest.mark.parametrize("external", [False, True], ids=["home-profiles", "profiles-dir"])
 def test_real_config_backup_rotation_is_tolerated_and_named(tmp_path, monkeypatch, external, name):
-    from hermes_cli.config_backups import DEFAULT_KEEP, backup_config
+    from mercury_cli.config_backups import DEFAULT_KEEP, backup_config
 
     home = _home(tmp_path)
     profiles_dir = str(tmp_path / "ext-profiles") if external else None
@@ -687,7 +687,7 @@ def test_real_config_backup_rotation_is_tolerated_and_named(tmp_path, monkeypatc
     profile_dir.mkdir(parents=True, exist_ok=True)
     cfg = profile_dir / "config.yaml"
     stamps = iter(f"20261207-21120{i}" for i in range(1, DEFAULT_KEEP + 3))
-    monkeypatch.setattr("hermes_cli.config_backups.time.strftime", lambda _fmt: next(stamps))
+    monkeypatch.setattr("mercury_cli.config_backups.time.strftime", lambda _fmt: next(stamps))
 
     cfg.write_text("step: 1\n", encoding="utf-8")
     first = backup_config(cfg, "good")
@@ -747,17 +747,17 @@ def test_pruning_good_backups_below_retention_cap_fails(tmp_path):
 
 
 def test_snapshot_between_backup_publish_and_prune_tolerates_the_owed_rotation(tmp_path, monkeypatch):
-    """rc.2-v1.0.4 macOS hermes-desktop-app-update (HEAD -> NEXT): the snapshot walked the profile
+    """rc.2-v1.0.4 macOS mercury-desktop-app-update (HEAD -> NEXT): the snapshot walked the profile
     while a live process's backup_config had published its new copy but not yet pruned the oldest,
     so the snapshot held keep+1 copies and the verify saw 1 deleted, 0 added. Nothing the product
     keeps (the newest DEFAULT_KEEP) was lost."""
-    import hermes_cli.config as hcfg
-    from hermes_cli.config_backups import DEFAULT_KEEP, backup_config
+    import mercury_cli.config as hcfg
+    from mercury_cli.config_backups import DEFAULT_KEEP, backup_config
 
     home = _home(tmp_path)
     cfg = home / "profiles" / "work" / "config.yaml"
     stamps = iter(f"20261213-1447{i:02d}" for i in range(40, 40 + DEFAULT_KEEP + 1))
-    monkeypatch.setattr("hermes_cli.config_backups.time.strftime", lambda _fmt: next(stamps))
+    monkeypatch.setattr("mercury_cli.config_backups.time.strftime", lambda _fmt: next(stamps))
     written = []
     for step in range(DEFAULT_KEEP):
         cfg.write_text(f"step: {step}\n", encoding="utf-8")
@@ -946,7 +946,7 @@ def test_replacing_good_backup_with_symlinks_fails(tmp_path):
 
 
 def test_config_backup_keep_comes_from_source_and_fails_closed(tmp_path, monkeypatch):
-    from hermes_cli.config_backups import DEFAULT_KEEP
+    from mercury_cli.config_backups import DEFAULT_KEEP
 
     assert vus.config_backup_keep() == DEFAULT_KEEP
     assert vus.config_backup_keep(tmp_path / "absent.py") is None
@@ -972,7 +972,7 @@ def test_config_backup_keep_comes_from_source_and_fails_closed(tmp_path, monkeyp
 
 
 def test_multiple_rotated_good_backups_and_sidecar_render_with_distinct_reasons(tmp_path):
-    from hermes_cli.config_backups import DEFAULT_KEEP
+    from mercury_cli.config_backups import DEFAULT_KEEP
 
     home = _home(tmp_path)
     profile = home / "profiles" / "work"

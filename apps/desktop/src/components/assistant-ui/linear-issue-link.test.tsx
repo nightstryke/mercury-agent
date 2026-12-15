@@ -50,11 +50,11 @@ function preview(identifier: string, extra: Partial<LinearIssuePreview> = {}): L
     stateName,
     stateType,
     teamKey: 'HADESK',
-    teamName: 'Hermes Desktop',
+    teamName: 'Mercury Desktop',
     title: `${identifier} title`,
     updatedAt: '2026-12-05T08:00:44Z',
     url: `https://linear.app/hermes/issue/${identifier}`,
-    workspace: 'hermes',
+    workspace: 'mercury',
     ...extra
   }
 }
@@ -78,7 +78,7 @@ function defaultAnswer(path: string): unknown {
       merged: true,
       number: Number(params.get('number')),
       owner: 'NousResearch',
-      repo: 'hermes-agent',
+      repo: 'mercury-agent',
       state: 'merged',
       title: 'PR title',
       updatedAt: '2026-12-05T08:00:44Z',
@@ -91,7 +91,7 @@ function defaultAnswer(path: string): unknown {
 
 function installApi(handler: (path: string) => unknown = defaultAnswer) {
   api = vi.fn(async ({ path }: { path: string }) => handler(path))
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'mercuryDesktop', {
     configurable: true,
     value: { api, openExternal: vi.fn().mockResolvedValue(undefined) },
     writable: true
@@ -156,7 +156,7 @@ afterEach(() => {
   cleanup()
   vi.useRealTimers()
   globalThis.IntersectionObserver = realIntersectionObserver
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: undefined, writable: true })
+  Object.defineProperty(window, 'mercuryDesktop', { configurable: true, value: undefined, writable: true })
 })
 
 describe('Linear issue inline links', () => {
@@ -176,7 +176,7 @@ describe('Linear issue inline links', () => {
     expect(link.getAttribute('data-linear-state')).toBe('started')
     expect(link.getAttribute('data-shortened')).toBe('true')
     expect(api).toHaveBeenCalledTimes(1)
-    expect(api.mock.calls[0][0].path).toBe('/api/linear/issue?identifier=HADESK-455&workspace=hermes')
+    expect(api.mock.calls[0][0].path).toBe('/api/linear/issue?identifier=HADESK-455&workspace=mercury')
   })
 
   it.each([
@@ -236,7 +236,7 @@ describe('Linear issue inline links', () => {
     expect(anchor.getAttribute('title')).toBe(URL_455)
 
     fireEvent.click(anchor, { ctrlKey: true, metaKey: true })
-    expect(window.hermesDesktop?.openExternal).toHaveBeenCalledWith(URL_455)
+    expect(window.mercuryDesktop?.openExternal).toHaveBeenCalledWith(URL_455)
   })
 
   it('leaves non-issue Linear links alone', async () => {
@@ -519,7 +519,7 @@ describe('LinearIssueCardBody', () => {
     expect(screen.queryByRole('img', { name: 'Priority' })).toBeNull()
     expect(screen.queryByRole('group', { name: 'Labels' })).toBeNull()
     expect(screen.queryByRole('img', { name: 'Assignee' })).toBeNull()
-    expect(container.querySelector('.linear-issue-card-context')?.textContent).toBe('hermes')
+    expect(container.querySelector('.linear-issue-card-context')?.textContent).toBe('mercury')
     expect(container.querySelector('.linear-issue-card-workspace')).toBeNull()
     expect(container.querySelectorAll('.linear-issue-card-row')).toHaveLength(1)
   })

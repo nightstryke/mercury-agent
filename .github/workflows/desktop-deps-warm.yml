@@ -59,7 +59,7 @@ jobs:
           - producer: payload-test
             runner: windows-latest-8-core-arm
     env:
-      HERMES_DESKTOP_VARIANT: bundled
+      MERCURY_DESKTOP_VARIANT: bundled
       ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/.cache/electron-builder
     steps:
       # Each consumer's exact cache and work roots (desktop-bundled-release.yml,

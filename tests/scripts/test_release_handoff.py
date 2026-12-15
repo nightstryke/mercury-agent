@@ -258,10 +258,10 @@ def test_public_handoff_rejects_unsafe_origins_paths_and_redirects(tmp_path, r2_
 
 
 def test_a_commit_claim_stages_under_its_claim_despite_its_commit_identity_env(tmp_path, monkeypatch):
-    # A commit claim's legs export HERMES_BUILD_COMMIT (the Commit<sha7> identity) beside the claim
+    # A commit claim's legs export MERCURY_BUILD_COMMIT (the Commit<sha7> identity) beside the claim
     # tag; the handoff CLI must stage under the claim archive, never fall into tagless commit mode.
     commit, tag = "a" * 40, "commit.20261026T180000Z-v1.2.3"
-    monkeypatch.setenv("HERMES_BUILD_COMMIT", commit)
+    monkeypatch.setenv("MERCURY_BUILD_COMMIT", commit)
     calls = []
     monkeypatch.setattr(handoff, "stage", lambda *args: calls.append(("tag", *args)))
     monkeypatch.setattr(handoff, "stage_commit_build", lambda *args: calls.append(("commit", *args)))
@@ -656,11 +656,11 @@ def test_a_rebuild_replaces_an_unpublished_partial_stage_but_not_a_published_one
     tag, commit, prefix = "rc.2-v1.0.2", "a" * 40, "releases/tag/rc.2-v1.0.2/"
     root = tmp_path / "built"
     root.mkdir()
-    (root / "Hermes-mac-arm64.zip").write_bytes(b"rebuilt zip bytes")
-    (root / "Hermes-mac-arm64.zip.blockmap").write_bytes(b"rebuilt blockmap")
+    (root / "Mercury-mac-arm64.zip").write_bytes(b"rebuilt zip bytes")
+    (root / "Mercury-mac-arm64.zip.blockmap").write_bytes(b"rebuilt blockmap")
     (root / "arm64-stable-mac.yml").write_bytes(b"rebuilt feed")
     # Leftovers of the dead attempt, and another leg's published files.
-    server.store[prefix + "Hermes-mac-arm64.zip.blockmap"] = (b"attempt-1 blockmap", '"old"')
+    server.store[prefix + "Mercury-mac-arm64.zip.blockmap"] = (b"attempt-1 blockmap", '"old"')
     server.store[prefix + "arm64-stable-mac.yml"] = (b"attempt-1 feed", '"old"')
     other = {"schema": 1, "tag": tag, "commit": commit, "name": "win32-x64",
              "files": [{"path": "app.msix", "size": 3, "sha256": "0" * 64}]}
@@ -668,7 +668,7 @@ def test_a_rebuild_replaces_an_unpublished_partial_stage_but_not_a_published_one
     stage = lambda: handoff.stage(tag, commit, "darwin-arm64", root, ["*.zip", "*.blockmap", "*-mac.yml"])
 
     stage()
-    for name in ("Hermes-mac-arm64.zip", "Hermes-mac-arm64.zip.blockmap", "arm64-stable-mac.yml"):
+    for name in ("Mercury-mac-arm64.zip", "Mercury-mac-arm64.zip.blockmap", "arm64-stable-mac.yml"):
         assert server.store[prefix + name][0] == (root / name).read_bytes()
     assert server.store[prefix + "handoff-win32-x64.json"][0] == json.dumps(other).encode()
 
@@ -692,8 +692,8 @@ def test_a_commit_build_stage_never_replaces_a_file_another_stager_may_commit(tm
     prefix = f"releases/commit/{commit}/"
     root = tmp_path / "built"
     root.mkdir()
-    (root / "Hermes-mac-arm64.zip").write_bytes(b"second build")
-    server.store[prefix + "Hermes-mac-arm64.zip"] = (b"first build", '"first"')
+    (root / "Mercury-mac-arm64.zip").write_bytes(b"second build")
+    server.store[prefix + "Mercury-mac-arm64.zip"] = (b"first build", '"first"')
     with pytest.raises(ValueError, match="checksum mismatch"):
         handoff.stage_commit_build(commit, "darwin-arm64", root, ["*.zip"])
-    assert server.store[prefix + "Hermes-mac-arm64.zip"][0] == b"first build"
+    assert server.store[prefix + "Mercury-mac-arm64.zip"][0] == b"first build"

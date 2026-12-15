@@ -206,7 +206,7 @@ function requestLockClearingStale(app: LockApp): boolean {
   const stalePid = removeStaleSingletonLock(app.getPath('userData'))
 
   if (stalePid !== null) {
-    console.error(`[hermes] removed stale SingletonLock (owner ${stalePid} dead); retrying launch`)
+    console.error(`[mercury] removed stale SingletonLock (owner ${stalePid} dead); retrying launch`)
 
     return app.requestSingleInstanceLock()
   }
@@ -219,8 +219,8 @@ export interface PrimaryOrSecondaryLock {
   secondaryBundleHandoff: boolean
 }
 
-// Both URL schemes main.ts accepts (dev adds `hermes-dev`); a launch carrying either is a delivery.
-const LAUNCH_DEEP_LINK_SCHEMES = ['hermes', 'hermes-dev'] as const
+// Both URL schemes main.ts accepts (dev adds `mercury-dev`); a launch carrying either is a delivery.
+const LAUNCH_DEEP_LINK_SCHEMES = ['mercury', 'mercury-dev'] as const
 
 /** A launch whose argv carries something the running app must receive (deep link or summon flag). */
 function carriesLaunchDelivery(argv: readonly string[]): boolean {
@@ -256,7 +256,7 @@ export function acquirePrimaryOrSecondaryLock(opts: {
   const argv = opts.argv ?? process.argv
   const platform = opts.platform ?? process.platform
   const execPath = opts.execPath ?? process.execPath
-  const isPackaged = Boolean(opts.app.isPackaged) || Boolean(env.HERMES_DESKTOP_IS_PACKAGED)
+  const isPackaged = Boolean(opts.app.isPackaged) || Boolean(env.MERCURY_DESKTOP_IS_PACKAGED)
   const isStable = (): boolean => isStableBundledDesktop({ isPackaged, stamp: opts.installStamp, env, argv })
 
   const handoffEligible = (): boolean =>
@@ -282,7 +282,7 @@ export function acquirePrimaryOrSecondaryLock(opts: {
     )
 
     if (ownBundle && ownerBundle && path.posix.resolve(ownerBundle) !== path.posix.resolve(ownBundle)) {
-      console.error(`[hermes] ${ownerBundle} is running; handing off without the single-instance lock`)
+      console.error(`[mercury] ${ownerBundle} is running; handing off without the single-instance lock`)
 
       return { isPrimaryInstance: false, secondaryBundleHandoff: true }
     }
@@ -297,7 +297,7 @@ export function acquirePrimaryOrSecondaryLock(opts: {
   const secondaryBundleHandoff = platform !== 'darwin' && isStable() && handoffEligible()
 
   if (!secondaryBundleHandoff) {
-    console.error('[hermes] another Hermes Desktop instance holds the single-instance lock; exiting')
+    console.error('[mercury] another Mercury Desktop instance holds the single-instance lock; exiting')
     opts.app.exit(0)
   }
 
@@ -599,7 +599,7 @@ export interface BundleLaunchGuardsDeps {
   appName: string
   isPackaged: boolean
   installStamp: Readonly<InstallStamp> | null
-  hermesHome: string
+  mercuryHome: string
   resourcesPath: string
   /** Windows: per-user shortcut access for handing off installer-created source shortcuts. */
   shortcuts?: Pick<Shell, 'readShortcutLink' | 'writeShortcutLink'>
@@ -616,7 +616,7 @@ const SHORTCUT_REPAIR_REASONS = new Set<SourceMigrationGuardResult['reason']>([
 
 /**
  * Windows only: right after this launch's accepted source switch, hand off the installer-created
- * `Hermes.lnk` for that checkout: remove the Start Menu one (the package has its own entry) and
+ * `Mercury.lnk` for that checkout: remove the Start Menu one (the package has its own entry) and
  * point the Desktop one at the registered package. Never blocks startup.
  */
 export function scheduleSourceShortcutRepair(
@@ -655,7 +655,7 @@ async function runSourceShortcutRepair(
         return null
       }
 
-      const target = path.join(userDataDir, 'Hermes.ico')
+      const target = path.join(userDataDir, 'Mercury.ico')
       fs.copyFileSync(source, target)
 
       return target
@@ -748,7 +748,7 @@ export async function runBundleLaunchGuards(deps: BundleLaunchGuardsDeps): Promi
       isPackaged: deps.isPackaged,
       installStamp: deps.installStamp,
       userDataDir,
-      hermesHome: deps.hermesHome,
+      mercuryHome: deps.mercuryHome,
       payloadRoot: inspectPayload.root,
       runningAppPath,
       bundleVersion: bundleStampVersion(deps.installStamp, deps.app.getVersion()),
@@ -781,7 +781,7 @@ export async function runBundleLaunchGuards(deps: BundleLaunchGuardsDeps): Promi
           return false
         }
       },
-      inspectSource: async ({ hermesHome, runningAppPath: appPath, bundleVersion, bundleCommit, bundleCommitDate }) => {
+      inspectSource: async ({ mercuryHome, runningAppPath: appPath, bundleVersion, bundleCommit, bundleCommitDate }) => {
         const args = buildBundleMigrationCliArgs('inspect', {
           runningAppPath: appPath,
           bundleVersion,
@@ -789,7 +789,7 @@ export async function runBundleLaunchGuards(deps: BundleLaunchGuardsDeps): Promi
           bundleCommitDate
         })
         const parsed = await runBundledSourceMigrationCli(inspectPayload, args, {
-          hermesHome,
+          mercuryHome,
           timeoutMs: SOURCE_MIGRATION_INSPECT_TIMEOUT_MS,
           log: deps.log
         })
@@ -798,7 +798,7 @@ export async function runBundleLaunchGuards(deps: BundleLaunchGuardsDeps): Promi
       },
       migrateSource: async ({
         sourceRoot,
-        hermesHome,
+        mercuryHome,
         runningAppPath: appPath,
         bundleVersion,
         bundleCommit,
@@ -833,7 +833,7 @@ export async function runBundleLaunchGuards(deps: BundleLaunchGuardsDeps): Promi
           repairDanglingShims
         })
         const parsed = await runBundledSourceMigrationCli(durablePayload, args, {
-          hermesHome,
+          mercuryHome,
           timeoutMs: SOURCE_MIGRATION_RUN_TIMEOUT_MS,
           log: deps.log
         })

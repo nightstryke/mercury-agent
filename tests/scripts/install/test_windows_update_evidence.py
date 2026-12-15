@@ -57,7 +57,7 @@ MISSING_AND_EMPTY_CHANNEL = FAKE_HOST + r"""
 function Get-WinEvent { [CmdletBinding()] param([hashtable]$FilterHashtable)
     $filter = $FilterHashtable.Clone()
     switch ($filter.LogName) {
-        'Microsoft-Windows-AppXDeploymentServer/Operational' { $filter.LogName = 'Microsoft-Windows-HermesEvidenceTest-Missing/Operational' }
+        'Microsoft-Windows-AppXDeploymentServer/Operational' { $filter.LogName = 'Microsoft-Windows-MercuryEvidenceTest-Missing/Operational' }
         'Microsoft-Windows-AppXDeployment/Operational' { $filter.StartTime = (Get-Date).AddDays(1) }
         default { return $fixtureEvents[$filter.LogName] }
     }
@@ -168,8 +168,8 @@ def test_saves_matching_process_snapshot_with_full_identity(tmp_path):
 function Get-CimInstance {{ [CmdletBinding()] param([string]$ClassName)
     if ($ClassName -eq 'Win32_Process') {{
         @(
-            [pscustomobject]@{{ ProcessId = 101; ParentProcessId = 50; Name = 'python.exe'; CreationDate = $at; ExecutablePath = '{old_loc}\app\resources\agent-payload\tools\python\python.exe'; CommandLine = 'python.exe -m hermes_cli.main gateway run' }}
-            [pscustomobject]@{{ ProcessId = 202; ParentProcessId = 1; Name = 'Hermes Agent.exe'; CreationDate = $at.AddMinutes(4); ExecutablePath = 'C:\Program Files\WindowsApps\{IDENTITY}\app\Hermes Agent.exe'; CommandLine = '"Hermes Agent.exe"' }}
+            [pscustomobject]@{{ ProcessId = 101; ParentProcessId = 50; Name = 'python.exe'; CreationDate = $at; ExecutablePath = '{old_loc}\app\resources\agent-payload\tools\python\python.exe'; CommandLine = 'python.exe -m mercury_cli.main gateway run' }}
+            [pscustomobject]@{{ ProcessId = 202; ParentProcessId = 1; Name = 'Mercury Agent.exe'; CreationDate = $at.AddMinutes(4); ExecutablePath = 'C:\Program Files\WindowsApps\{IDENTITY}\app\Mercury Agent.exe'; CommandLine = '"Mercury Agent.exe"' }}
             [pscustomobject]@{{ ProcessId = 303; ParentProcessId = 1; Name = 'notepad.exe'; CreationDate = $at; ExecutablePath = 'C:\Windows\System32\notepad.exe'; CommandLine = 'notepad.exe notes.txt' }}
         )
     }}

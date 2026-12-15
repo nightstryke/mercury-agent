@@ -1,10 +1,10 @@
 """External drain-control marker contract (dashboard → gateway).
 
 No control channel exists into a running gateway, so begin/cancel-drain writes
-(or removes) ``{HERMES_HOME}/.drain_request.json`` and a gateway watcher reacts;
+(or removes) ``{MERCURY_HOME}/.drain_request.json`` and a gateway watcher reacts;
 an ACTIVE marker means ``gateway_state -> "draining"``.  Two lenient staleness
-signals (either suffices): epoch mismatch (HERMES_HOME is a durable volume on
-Hermes Cloud, so a marker survives the restart a drain-gated action ends in and
+signals (either suffices): epoch mismatch (MERCURY_HOME is a durable volume on
+Mercury Cloud, so a marker survives the restart a drain-gated action ends in and
 would park the fresh gateway in ``draining`` forever) and expiry (same-epoch
 orphan past :data:`DRAIN_REQUEST_MAX_AGE_SECONDS`; re-writing refreshes it).
 Reading never raises: a malformed file reads as ``{}`` — still drain-active
@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from gateway.memory_status import _parse_iso
-from hermes_constants import get_hermes_home
+from mercury_constants import get_mercury_home
 from utils import atomic_json_write
 
 _log = logging.getLogger(__name__)
@@ -54,7 +54,7 @@ def restart_wait_open(runner) -> bool:
 # listener's auth gate still runs on them. Every other write and route keeps that refusal. The
 # prompt itself (approval.pending / *.respond) rides the WebSocket.
 _RESTART_WAIT_READS = re.compile(
-    r"/api/(?:health|status|actions/hermes-update/status|hermes/update/active-work"
+    r"/api/(?:health|status|actions/mercury-update/status|mercury/update/active-work"
     r"|profiles/sessions(?:/sidebar)?"
     r"|sessions/[^/]+(?:/messages(?:/around|/\d+)?|/timeline)?)")
 
@@ -71,7 +71,7 @@ def restart_wait_socket_ticket(runner, method, path, query, body: bytes | None =
 
     Exempts the request from the drain's refusal only: it does not authenticate it."""
     from urllib.parse import parse_qs
-    from hermes_cli.web_session_sockets import (
+    from mercury_cli.web_session_sockets import (
         GATEWAY_SOCKET,
         BatchTicketParseError,
         parse_socket_ticket_batch,
@@ -140,8 +140,8 @@ def current_instantiation_epoch() -> str:
 
 
 def drain_request_path(home: Optional[Path] = None) -> Path:
-    """Absolute path to the drain-request marker, respecting HERMES_HOME."""
-    return Path(home if home is not None else get_hermes_home()) / _DRAIN_REQUEST_FILENAME
+    """Absolute path to the drain-request marker, respecting MERCURY_HOME."""
+    return Path(home if home is not None else get_mercury_home()) / _DRAIN_REQUEST_FILENAME
 
 
 def write_drain_request(
@@ -216,7 +216,7 @@ def drain_requested(*, home: Optional[Path] = None) -> bool:
     """True iff an active (present, same-epoch, unexpired) begin-drain marker exists.
 
     A marker whose ``epoch`` does not match the current instantiation epoch is treated as absent: it
-    survived a container/VM restart (HERMES_HOME is a durable Fly volume on Hermes Cloud) and the lifecycle
+    survived a container/VM restart (MERCURY_HOME is a durable Fly volume on Mercury Cloud) and the lifecycle
     action that triggered the drain has already completed — honouring it would wedge the freshly-restarted
     gateway in ``draining`` (NS-570). A marker whose ``requested_at`` is older than
     :data:`DRAIN_REQUEST_MAX_AGE_SECONDS` is likewise treated as absent: it is a same-epoch orphan whose
@@ -235,7 +235,7 @@ def drain_notification_suppressed(*, home: Optional[Path] = None) -> bool:
 
     "Active" means exactly what :func:`drain_requested` means — a marker present AND stamped with the
     current instantiation epoch AND not past its max-age. A stale (other-epoch) marker that survived a
-    machine restart on the durable HERMES_HOME volume, or an expired same-epoch orphan (#85433), is ignored
+    machine restart on the durable MERCURY_HOME volume, or an expired same-epoch orphan (#85433), is ignored
     here just as it is for drain state (NS-570): we must never let an orphaned marker's flag silence a
     *fresh* gateway's legitimate shutdown broadcast.
     """

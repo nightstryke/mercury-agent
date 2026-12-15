@@ -59,7 +59,7 @@ beforeEach(() => {
   $awaitingResponse.set(false)
   vi.clearAllMocks()
   api.mockReset().mockImplementation(reply)
-  window.hermesDesktop = { api } as never
+  window.mercuryDesktop = { api } as never
 })
 afterEach(() => {
   cleanup()

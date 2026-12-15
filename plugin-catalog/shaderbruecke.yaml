@@ -3,14 +3,14 @@ title: Shaderbrücke
 repo: https://github.com/studioluftbruecke/hermes-shaderbruecke
 sha: 51fd3176aa0fa35a1f4ae9c7f31335813a33d3ea
 description: >-
-  Make GLSL shaders with your Hermes agent, see them render, tune them by hand, and take them into
+  Make GLSL shaders with your Mercury agent, see them render, tune them by hand, and take them into
   the tool you ship in, with a frame-by-frame proof on every export. Disclosure: each render starts
-  a headless Chromium child on the Hermes host with the network blocked; no network calls, no
+  a headless Chromium child on the Mercury host with the network blocked; no network calls, no
   telemetry, no credentials.
 maintainer: studioluftbruecke
 tier: community
 category: desktop
-requires_hermes: ">=0.23.0"
+requires_mercury: ">=0.23.0"
 docs_url: https://shaderbruecke.luftbruecke.studio
 version: "0.2.6"
 image: https://raw.githubusercontent.com/studioluftbruecke/hermes-shaderbruecke/51fd3176aa0fa35a1f4ae9c7f31335813a33d3ea/docs/banner.png
@@ -23,8 +23,8 @@ screenshots:
 readme: true
 platforms: [linux, macos]
 known_issues:
-  - "Renders need a Chromium on the Hermes host (the Hermes container image ships one); without it every render answers no_browser."
-  - "With Hermes on a server, install the plugin on the Desktop computer too, on the same version: Desktop loads the card from its own computer."
+  - "Renders need a Chromium on the Mercury host (the Mercury container image ships one); without it every render answers no_browser."
+  - "With Mercury on a server, install the plugin on the Desktop computer too, on the same version: Desktop loads the card from its own computer."
 capabilities:
   provides_tools:
     - shader_render

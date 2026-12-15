@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { setApiRequestConnection, setApiRequestProfile } from '@/hermes'
+import { setApiRequestConnection, setApiRequestProfile } from '@/mercury'
 
 import { GeminiLiveSession } from './gemini-live'
 import { GeminiCaptionFilter } from './gemini-live-captions'
@@ -101,7 +101,7 @@ function installSessionApi(
     }
   })
 
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { api } })
+  Object.defineProperty(window, 'mercuryDesktop', { configurable: true, value: { api } })
 
   return api
 }
@@ -144,7 +144,7 @@ describe('GeminiLiveSession', () => {
     vi.unstubAllGlobals()
     setApiRequestConnection(null)
     setApiRequestProfile(null)
-    Reflect.deleteProperty(window, 'hermesDesktop')
+    Reflect.deleteProperty(window, 'mercuryDesktop')
     Reflect.deleteProperty(window.navigator, 'mediaDevices')
   })
 
@@ -215,7 +215,7 @@ describe('GeminiLiveSession', () => {
     session.close()
   })
 
-  it('handles ask_hermes, steer_hermes, and cancel_hermes tool calls with immediate responses', async () => {
+  it('handles ask_mercury, steer_mercury, and cancel_mercury tool calls with immediate responses', async () => {
     const { handlers, session, ws } = await startLiveSession()
 
     ws.receive({
@@ -224,7 +224,7 @@ describe('GeminiLiveSession', () => {
 
     ws.receive({
       toolCall: {
-        functionCalls: [{ args: { request: 'Check the CI build status' }, id: 'call-1', name: 'ask_hermes' }]
+        functionCalls: [{ args: { request: 'Check the CI build status' }, id: 'call-1', name: 'ask_mercury' }]
       }
     })
 
@@ -236,13 +236,13 @@ describe('GeminiLiveSession', () => {
     )
     expect(ws.parsedSent().at(-1)).toEqual({
       toolResponse: {
-        functionResponses: [{ id: 'call-1', name: 'ask_hermes', response: { status: 'working', scheduling: 'SILENT' } }]
+        functionResponses: [{ id: 'call-1', name: 'ask_mercury', response: { status: 'working', scheduling: 'SILENT' } }]
       }
     })
 
     ws.receive({
       toolCall: {
-        functionCalls: [{ args: { message: 'Only check Linux jobs' }, id: 'call-2', name: 'steer_hermes' }]
+        functionCalls: [{ args: { message: 'Only check Linux jobs' }, id: 'call-2', name: 'steer_mercury' }]
       }
     })
 
@@ -252,13 +252,13 @@ describe('GeminiLiveSession', () => {
     })
     expect(ws.parsedSent().at(-1)).toEqual({
       toolResponse: {
-        functionResponses: [{ id: 'call-2', name: 'steer_hermes', response: { status: 'steered', scheduling: 'SILENT' } }]
+        functionResponses: [{ id: 'call-2', name: 'steer_mercury', response: { status: 'steered', scheduling: 'SILENT' } }]
       }
     })
 
     ws.receive({
       toolCall: {
-        functionCalls: [{ args: {}, id: 'call-3', name: 'cancel_hermes' }]
+        functionCalls: [{ args: {}, id: 'call-3', name: 'cancel_mercury' }]
       }
     })
 
@@ -266,7 +266,7 @@ describe('GeminiLiveSession', () => {
     expect(handlers.onDelegation).toHaveBeenLastCalledWith('call-1', expect.any(Array), { action: 'cancel' })
     expect(ws.parsedSent().at(-1)).toEqual({
       toolResponse: {
-        functionResponses: [{ id: 'call-3', name: 'cancel_hermes', response: { status: 'cancelled', scheduling: 'SILENT' } }]
+        functionResponses: [{ id: 'call-3', name: 'cancel_mercury', response: { status: 'cancelled', scheduling: 'SILENT' } }]
       }
     })
 
@@ -302,7 +302,7 @@ describe('GeminiLiveSession', () => {
     session.close()
   })
 
-  // sign2-05: Hermes' Paris answer finished as the user said "swap Paris for Rome"; it waited behind
+  // sign2-05: Mercury' Paris answer finished as the user said "swap Paris for Rome"; it waited behind
   // Gemini's steer turn, the steer replaced the request, and the stale answer was still read (with
   // an invented "I've updated it to Rome").
   it('a result still waiting when the request is replaced is never read', async () => {
@@ -392,7 +392,7 @@ describe('GeminiLiveSession', () => {
     session.close()
   })
 
-  // Gemini transcribes the user late: a transcript of words said before Hermes' answer went out
+  // Gemini transcribes the user late: a transcript of words said before Mercury' answer went out
   // ended the reading, so the answer was captioned as Gemini's own words.
   it("a late transcript of words said before the answer went out does not make the reading Gemini's own", async () => {
     vi.useFakeTimers()
@@ -414,7 +414,7 @@ describe('GeminiLiveSession', () => {
     session.close()
   })
 
-  // Hermes' answer reaches the voice a sentence at a time; the last sentence went out before Gemini
+  // Mercury' answer reaches the voice a sentence at a time; the last sentence went out before Gemini
   // had started reading the first ones, interrupted that reply, and only the last sentence was said.
   it("a result's later sentences wait for Gemini to start reading the earlier ones", async () => {
     vi.useFakeTimers()
@@ -473,7 +473,7 @@ describe('GeminiLiveSession', () => {
     const { session, ws } = await startLiveSession()
 
     ws.receive({ serverContent: { inputTranscription: { text: 'hello' } } })
-    session.speak('call-1', 'Hermes reply ready.')
+    session.speak('call-1', 'Mercury reply ready.')
 
     await vi.advanceTimersByTimeAsync(1_000)
     expect(ws.parsedSent().filter(frame => 'realtimeInput' in frame)).toHaveLength(0)
@@ -482,7 +482,7 @@ describe('GeminiLiveSession', () => {
     await vi.advanceTimersByTimeAsync(1_600)
     const sent = ws.parsedSent().filter(frame => 'realtimeInput' in frame)
     expect(sent).toHaveLength(1)
-    expect((sent[0].realtimeInput as { text: string }).text).toContain('Hermes reply ready.')
+    expect((sent[0].realtimeInput as { text: string }).text).toContain('Mercury reply ready.')
 
     session.close()
   })
@@ -750,7 +750,7 @@ describe('Gemini Live talk-over', () => {
   afterEach(() => {
     vi.useRealTimers()
     vi.unstubAllGlobals()
-    Reflect.deleteProperty(window, 'hermesDesktop')
+    Reflect.deleteProperty(window, 'mercuryDesktop')
     Reflect.deleteProperty(window.navigator, 'mediaDevices')
   })
 
@@ -850,11 +850,11 @@ describe('Gemini Live captions', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals()
-    Reflect.deleteProperty(window, 'hermesDesktop')
+    Reflect.deleteProperty(window, 'mercuryDesktop')
     Reflect.deleteProperty(window.navigator, 'mediaDevices')
   })
 
-  // Recorded live (lvf-s2-04): this chunk arrived beside Gemini's second ask_hermes call.
+  // Recorded live (lvf-s2-04): this chunk arrived beside Gemini's second ask_mercury call.
   it('tool-call text leaked into the output transcription never reaches a caption', async () => {
     const { handlers, session, ws } = await startLiveSession()
     const said = () =>
@@ -868,7 +868,7 @@ describe('Gemini Live captions', () => {
     ws.receive({ serverContent: { outputTranscription: { text: 'conditions in Tokyo for you.' } } })
     ws.receive({
       serverContent: {
-        outputTranscription: { text: "\u09be\u09ac\u09be\u09a6call:ask_hermes{request:What's the weather" }
+        outputTranscription: { text: "\u09be\u09ac\u09be\u09a6call:ask_mercury{request:What's the weather" }
       }
     })
     ws.receive({ serverContent: { outputTranscription: { text: ' in Tokyo' } } })
@@ -890,7 +890,7 @@ describe('Gemini Live caption filter', () => {
     expect(
       said(filter, [
         ['conditions in Tokyo for you.\u09be\u09ac\u09be\u09a6call', false],
-        [':ask_hermes{request:What', false],
+        [':ask_mercury{request:What', false],
         ["'s the weather}", false],
         [' One moment.', true]
       ])
@@ -900,14 +900,14 @@ describe('Gemini Live caption filter', () => {
   it('a leak that never closes ends at the next chunk spoken with audio, or after 200 characters', () => {
     expect(
       said(new GeminiCaptionFilter(), [
-        ["call:ask_hermes{request:What's the weather", false],
+        ["call:ask_mercury{request:What's the weather", false],
         [" I'll check that for you.", true]
       ])
     ).toBe(" I'll check that for you.")
 
     expect(
       said(new GeminiCaptionFilter(), [
-        ['call:ask_hermes{request:', false],
+        ['call:ask_mercury{request:', false],
         ['x'.repeat(210), false],
         [' Here it is.', false]
       ])
@@ -930,13 +930,13 @@ describe('Gemini Live captions across a reconnect', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals()
-    Reflect.deleteProperty(window, 'hermesDesktop')
+    Reflect.deleteProperty(window, 'mercuryDesktop')
     Reflect.deleteProperty(window.navigator, 'mediaDevices')
   })
 
   it('a connection dropped inside an unfinished leak does not hide the next reply', async () => {
     const { handlers, session, ws } = await startLiveSession()
-    ws.receive({ serverContent: { outputTranscription: { text: "call:ask_hermes{request:What's the weather" } } })
+    ws.receive({ serverContent: { outputTranscription: { text: "call:ask_mercury{request:What's the weather" } } })
     ws.drop()
     await vi.waitFor(() => expect(FakeWebSocket.instances.length).toBeGreaterThan(1))
     const next = FakeWebSocket.instances.at(-1)!

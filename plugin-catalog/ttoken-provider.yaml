@@ -7,7 +7,7 @@ description: "TTOken models (DeepSeek, GLM, Qwen) via the OpenAI-compatible gate
 maintainer: naufalmaulana0577-ui
 tier: community
 category: models
-requires_hermes: ">=0.23.0"
+requires_mercury: ">=0.23.0"
 docs_url: https://github.com/naufalmaulana0577-ui/hermes-ttoken#readme
 version: "1.0.0"
 platforms: []

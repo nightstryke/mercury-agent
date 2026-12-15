@@ -103,7 +103,7 @@ def _cache_keys() -> list:
 
 
 @pytest.mark.parametrize(("event", "expected"), [
-    ("pull_request", "hermes-agent/pr-slim-amd64"),
+    ("pull_request", "mercury-agent/pr-slim-amd64"),
     ("push", ""),
 ])
 def test_docker_yml_cache_key_renders(event, expected):
