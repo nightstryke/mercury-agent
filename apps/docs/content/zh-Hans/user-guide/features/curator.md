@@ -84,6 +84,9 @@ auxiliary:
 
 ```bash
 mercury curator status         # last run, counts, pinned list, LRU top 5
+mercury curator usage          # 每个技能的使用计数及其来源
+mercury curator usage --provenance plugin  # 只显示某一来源的技能：agent、bundled、hub、external 或 plugin
+mercury curator usage --sort recent --json # 按 activity（默认）、recent 或 name 排序；--json 输出完整报告
 mercury curator run            # trigger a review now (blocks until the LLM pass finishes)
 mercury curator run --background  # fire-and-forget: start the LLM pass in a background thread
 mercury curator run --dry-run  # preview only — report without any mutations
@@ -203,6 +206,8 @@ Curator 在 `~/.mercury/skills/.usage.json` 维护一个附属文件，每个技
 - `patch_count`：对该技能执行 `skill_manage patch/edit/write_file/remove_file`。
 
 捆绑和 hub 安装的技能被明确排除在遥测写入之外。
+
+要查看这些计数，请运行 `mercury curator usage`。它会列出 agent 可见的所有技能（包括捆绑、hub 安装、外部目录和插件提供的技能）及其来源，便于你判断哪些技能真正被使用。可用 `--provenance agent|bundled|hub|external|plugin` 缩小范围，用 `--sort activity|recent|name` 调整排序，或用 `--json` 输出完整报告。
 
 ## 每次运行的报告
 

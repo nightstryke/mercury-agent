@@ -294,6 +294,7 @@ test('§5 exchange posts exactly the contract literals with the current portal a
     refreshToken: '',
     expiresAt: 1_900,
     provider: 'mercury-cloud-agent',
+    machinePassSource: 'portal',
     userId: 'agt_1'
   })
   expect(posts).toEqual([

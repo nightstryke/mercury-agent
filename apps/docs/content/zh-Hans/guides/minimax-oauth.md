@@ -142,10 +142,10 @@ model:
 以下所有别名均解析为 `minimax-oauth`：
 
 ```bash
-mercury --provider minimax-oauth    # 规范名称
-mercury --provider minimax-portal   # 别名
-mercury --provider minimax-global   # 别名
-mercury --provider minimax_oauth    # 别名（下划线形式）
+mercury chat --provider minimax-oauth    # 规范名称
+mercury chat --provider minimax-portal   # 别名
+mercury chat --provider minimax-global   # 别名
+mercury chat --provider minimax_oauth    # 别名（下划线形式）
 ```
 
 ## 环境变量
@@ -160,7 +160,7 @@ mercury --provider minimax_oauth    # 别名（下划线形式）
 要将 `minimax-oauth` 设为活跃 provider，请在 `config.yaml` 中设置 `model.provider: minimax-oauth`（使用 `mercury setup` 进行引导式配置），或在单次调用时传入 `--provider minimax-oauth`：
 
 ```bash
-mercury --provider minimax-oauth
+mercury chat --provider minimax-oauth
 ```
 
 ## 模型

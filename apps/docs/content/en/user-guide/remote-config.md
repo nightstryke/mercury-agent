@@ -117,7 +117,9 @@ These commands copy or edit `config.yaml` and are refused in remote mode:
 - agent clone, agent rename (the plane keeps an agent's settings under its
   name), and agent distribution install
 - `mercury backup`, `mercury import`, and snapshot restore
-- `mercury gateway --config <file>`
+- starting the gateway module directly with a config file
+  (`python -m gateway.run --config <file>`)
+- `mercury migrate xai --apply`
 
 `mercury doctor` reports the backend instead of the file: the plane URL, the
 agent, the agent level's version, the number of locks, and when the config

@@ -239,7 +239,7 @@ Or ask conversationally:
 Remove my morning briefing cron job.
 ```
 
-Mercury will use `cronjob(action="list")` to find it and `cronjob(action="remove")` to delete it.
+Mercury will use `cronjob_manage(action="list")` to find it and `cronjob_manage(action="remove")` to delete it.
 
 ### Check Gateway Status
 

@@ -164,7 +164,7 @@ cronjob(
 Or target a specific contact via the cron job's `deliver:` field, or from a shell script with the [`mercury send` CLI](../../guides/pipe-script-output.md):
 
 ```bash
-mercury send simplex:<contact-id> "Done!"
+mercury send --to simplex:<contact-id> "Done!"
 ```
 
 ## Privacy notes

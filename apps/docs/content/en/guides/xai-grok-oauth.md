@@ -112,7 +112,7 @@ After login, `~/.mercury/config.yaml` will contain:
 model:
   default: grok-4.6
   provider: xai-oauth
-  base_url: https://api.x.ai/v1
+  base_url: https://cli-chat-proxy.grok.com/v1
 ```
 
 ### Provider aliases
@@ -120,10 +120,10 @@ model:
 All of the following resolve to `xai-oauth`:
 
 ```bash
-mercury --provider xai-oauth        # canonical
-mercury --provider grok-oauth       # alias
-mercury --provider x-ai-oauth       # alias
-mercury --provider xai-grok-oauth   # alias
+mercury chat --provider xai-oauth        # canonical
+mercury chat --provider grok-oauth       # alias
+mercury chat --provider x-ai-oauth       # alias
+mercury chat --provider xai-grok-oauth   # alias
 ```
 
 ## Direct-to-xAI Tools (TTS / Image / Video / Transcription / X Search)

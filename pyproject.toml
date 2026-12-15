@@ -750,6 +750,8 @@ include = [
   "mercury_platform.*",
   "mercury_agent",
   "mercury_agent.*",
+  "mercury_secret_port",
+  "mercury_secret_port.*",
   "pm",
   "pm.*",
   "persistence",

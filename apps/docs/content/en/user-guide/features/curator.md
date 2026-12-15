@@ -96,6 +96,9 @@ Earlier releases used a one-off `curator.auxiliary.{provider,model}` block. That
 
 ```bash
 mercury curator status         # last run, counts, pinned list, LRU top 5
+mercury curator usage          # usage counts for every skill, with where each came from
+mercury curator usage --provenance plugin  # only skills of one origin: agent, bundled, hub, external or plugin
+mercury curator usage --sort recent --json # sort by activity (default), recent or name; --json for the full report
 mercury curator run            # trigger a run now (blocks until done). Prune-only unless curator.consolidate: true
 mercury curator run --consolidate # force the LLM consolidation pass on for this run, overriding the config default
 mercury curator run --background  # fire-and-forget: start the run in a background thread
@@ -399,6 +402,8 @@ Counters increment when:
 - `patch_count`: `skill_manage patch/edit/write_file/remove_file` runs on the skill.
 
 Bundled and hub-installed skills are explicitly excluded from telemetry writes.
+
+To read the counters, run `mercury curator usage`. It lists every skill the agent can see, including bundled, hub-installed, external and plugin-provided skills, with its provenance, so you can tell which skills are actually used. Narrow it with `--provenance agent|bundled|hub|external|plugin`, change the order with `--sort activity|recent|name`, or print the full report with `--json`.
 
 ## Per-run reports
 

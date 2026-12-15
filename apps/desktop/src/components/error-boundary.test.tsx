@@ -409,4 +409,49 @@ describe('RootErrorFallback classic recovery', () => {
     )
     expect(screen.getByRole(SWITCH.role, { name: SWITCH.name })).toBeTruthy()
   })
+
+  it('keeps self-drawn window controls reachable on crash when custom window controls are enabled', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const desktopWindow = window as unknown as { mercuryDesktop?: Window['mercuryDesktop'] }
+    const originalDesktop = desktopWindow.mercuryDesktop
+    const close = vi.fn()
+    const minimize = vi.fn()
+    const toggleMaximize = vi.fn()
+
+    try {
+      desktopWindow.mercuryDesktop = {
+        windowControls: { close, custom: true, minimize, toggleMaximize }
+      } as unknown as Window['mercuryDesktop']
+
+      const Bomb = makeBomb({ error: new Error('fatal render crash') })
+
+      const first = render(
+        <RootErrorBoundary>
+          <Bomb />
+        </RootErrorBoundary>
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: 'Close window' }))
+      expect(close).toHaveBeenCalledExactlyOnceWith()
+      first.unmount()
+
+      desktopWindow.mercuryDesktop = {
+        windowControls: { close, custom: false, minimize, toggleMaximize }
+      } as unknown as Window['mercuryDesktop']
+
+      render(
+        <RootErrorBoundary>
+          <Bomb />
+        </RootErrorBoundary>
+      )
+
+      expect(screen.queryByRole('button', { name: 'Close window' })).toBeNull()
+    } finally {
+      if (originalDesktop) {
+        desktopWindow.mercuryDesktop = originalDesktop
+      } else {
+        delete desktopWindow.mercuryDesktop
+      }
+    }
+  })
 })
