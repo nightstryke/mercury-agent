@@ -51,6 +51,7 @@
         "mercury_cli.plugin_provider_requests",
         "mercury_constants",
         "mercury_platform",
+        "mercury_secret_port",
         "mercury_state:AsyncSessionDB",
         "mercury_state:DEFAULT_DB_PATH",
         "mercury_state:DeletedWalGenerationError",

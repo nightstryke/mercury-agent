@@ -13,6 +13,7 @@ from mercury_cli.doctor_report import (
 from mercury_cli.sizefmt import format_bytes as _human_bytes
 from mercury_platform.resolver.git import resolve_usable_git
 from persistence_assembly import open_store_admin
+from storage_space import no_space_at
 
 
 def _doctor_memory_config(mercury_home: Path | None = None) -> dict:
@@ -198,6 +199,10 @@ def _check_directory_structure(should_fix: bool, f: Finding) -> None:
     from mercury_cli.doctor import MERCURY_HOME, _DHH
     mercury_home = MERCURY_HOME
     ensure_dir(f, should_fix, mercury_home, f"{_DHH} directory exists", f"Created {_DHH} directory", f"{_DHH} not found")
+    if no_space_at(mercury_home):
+        # Every later finding (state.db "disk I/O error", an unwritable cron store) is this one condition.
+        _fail_and_issue(f"The disk holding {_DHH} is full", "(Mercury cannot save sessions, settings or logs)",
+                        "Free disk space: the other storage findings clear once there is room", f.issues)
     _memory_enabled, _user_profile_enabled = _memory_store_flags(mercury_home)
     memory_on = bool(_memory_enabled or _user_profile_enabled)
     # The built-in file store neither creates nor consumes memories/ when both targets are disabled.

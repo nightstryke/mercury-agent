@@ -258,7 +258,7 @@ older release on the upgraded database:
 
 1. `mercury gateway stop`
 2. Check out the older release.
-3. Restore the newest pre-update snapshot (`/snapshot restore <id>`), or a full backup
+3. Restore the newest pre-update snapshot (`/backup snapshot restore <id>`), or a full backup
    taken with `mercury update --backup` (`mercury import <backup.zip>`). Quick snapshots
    skip a `state.db` larger than 1 GiB; large stores need the full backup.
 
@@ -464,6 +464,10 @@ git stash apply stash@{0}
 
 You can pass `--keep-stash` to a terminal `mercury update` too if you want the same never-reapply behavior interactively.
 
+### Unattended updates: `--yes`
+
+`mercury update --yes` (or `-y`) runs without stopping at any prompt, which is what you want for a script or a cron job. It applies the config migration (skipping API-key entry; run `mercury config migrate` afterwards to fill those in), skips the fork-upstream prompt without adding a remote, and handles local source changes the same way as a non-interactive update: `updates.non_interactive_local_changes` decides whether they are restored or discarded.
+
 ### Preview-only: `mercury update --check`
 
 `mercury update --check` compares the checkout with the selected channel's
@@ -561,6 +565,14 @@ detected, and `--force-venv` mutates the venv while other processes hold it.
 Neither is a normal update instruction or a guarantee that an OS file lock can be
 bypassed. Inspect `mercury update --plan`, the update log, and `mercury pm status`
 before retrying a failed update.
+
+To see exactly which processes are holding the install's Python environment,
+run `mercury update --list-venv-holders`. It changes nothing: it prints the
+processes the update would refuse on as a JSON list of `{pid, exe, argv, kind}`
+entries (`kind` is `gateway`, `backend` for a Desktop backend,
+`mercury:<subcommand>`, or `python`) and exits `0` when the environment is free
+or `3` when holders are present. A scheduled update can stop exactly those
+processes and retry. On Linux and macOS the list is always empty.
 
 ### Recommended Post-Update Validation
 

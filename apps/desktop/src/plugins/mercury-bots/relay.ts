@@ -11,7 +11,7 @@ import { host, LruCache } from '@mercury/plugin-sdk'
 
 import { botHandle, clearBotAttention, noteBotAttention } from './data'
 import { RELAY_DELIVER_TIMEOUT_MS } from './relay-budget'
-import { ID } from './shared'
+import { ID, isRelayedBrowserSecondaryWindow } from './shared'
 import type { ProfileRoute, RosterRow } from './types'
 
 // ── cross-connection bot relay ────────────────────────────────────────────
@@ -802,31 +802,6 @@ function scheduleRelayPushDrain() {
     relay.pushDebounceTimer = null
     void drainRelayOutboxes()
   }, RELAY_PUSH_DEBOUNCE_MS)
-}
-
-function isRelayedBrowserSecondaryWindow(): boolean {
-  if (typeof window === 'undefined' || typeof document === 'undefined') {
-    return false
-  }
-
-  const globals = window as Window & {
-    __MERCURY_AUTH_REQUIRED__?: boolean
-    __MERCURY_UI_SURFACE__?: string
-    mercuryDesktop?: unknown
-  }
-
-  const isBrowserHost =
-    document.documentElement?.dataset?.mercuryDesktopHost === 'browser' ||
-    (!globals.mercuryDesktop && (globals.__MERCURY_AUTH_REQUIRED__ === true || globals.__MERCURY_UI_SURFACE__ === 'webapp'))
-
-  if (!isBrowserHost) {
-    return false
-  }
-
-  const params = new URLSearchParams(window.location.search)
-  const connectionId = params.get('connectionId')?.trim()
-
-  return params.get('win') === 'secondary' && Boolean(connectionId && connectionId !== 'local')
 }
 
 export function startBotRelay() {

@@ -258,6 +258,7 @@ import subprocess
 from pathlib import Path
 from typing import Optional
 
+from mercury_cli.disk_full import survives_full_disk
 from mercury_cli.main_ignored_config import run_command
 from mercury_cli.main_resume_args import apply_in_dir as _apply_in_dir
 from mercury_cli.subcommands.cron import build_cron_parser
@@ -2937,14 +2938,11 @@ def _try_termux_fast_tui_launch() -> bool:
 def _advertise_agent_env() -> None:
     """Advertise the agent harness to child processes.
 
-    ``AI_AGENT`` is the cross-agent standard (huggingface_hub reads it); the
-    value must be our id in the public agent-harness registry
-    (``mercury-agent``) — matching is exact. ``MERCURY_AGENT`` is the
-    Mercury-specific marker. setdefault: never clobber an outer harness.
-
-    ``AI_AGENT`` is the emerging cross-agent standard (huggingface_hub's agent detection reads it; pi and
-    other agents set it — earendil-works/pi#7493) so generic tooling can attribute subprocesses to the
-    harness that spawned them. Mercury running inside another agent's terminal).
+    ``AI_AGENT`` is the cross-agent standard (huggingface_hub's agent detection reads it; pi and other
+    agents set it — earendil-works/pi#7493) so generic tooling can attribute subprocesses to the harness
+    that spawned them; the value must be our id in the public agent-harness registry (``mercury-agent``) —
+    matching is exact. ``MERCURY_AGENT`` is the Mercury-specific marker. setdefault: never clobber an outer
+    harness (Mercury running inside another agent's terminal).
     """
     os.environ.setdefault("AI_AGENT", "mercury-agent")
     os.environ.setdefault("MERCURY_AGENT", "true")
@@ -3153,6 +3151,7 @@ def _default_to_chat(args) -> None:
     cmd_chat(args)
 
 
+@survives_full_disk
 def main():
     """Main entry point for mercury CLI."""
     _set_process_title()

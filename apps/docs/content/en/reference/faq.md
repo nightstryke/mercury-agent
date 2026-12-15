@@ -820,7 +820,7 @@ Skills with very long descriptions are truncated to 40 characters in the Telegra
 
 ```bash
 # On the source machine
-mercury profile export work ./work-backup.tar.gz
+mercury profile export work -o ./work-backup.tar.gz
 
 # Copy the file to the target machine, then:
 mercury profile import ./work-backup.tar.gz work

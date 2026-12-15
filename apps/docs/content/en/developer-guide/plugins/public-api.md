@@ -59,6 +59,7 @@ with a name allows that one name only.
 | `mercury_cli.plugin_provider_requests` | whole module | developer-guide / plugins docs |
 | `mercury_constants` | whole module | developer-guide / plugins docs |
 | `mercury_platform` | whole module | developer-guide / plugins docs |
+| `mercury_secret_port` | whole module | developer-guide / plugins docs |
 | `mercury_state` | `AsyncSessionDB` | developer-guide / plugins docs |
 | `mercury_state` | `DEFAULT_DB_PATH` | developer-guide / plugins docs |
 | `mercury_state` | `DeletedWalGenerationError` | developer-guide / plugins docs |

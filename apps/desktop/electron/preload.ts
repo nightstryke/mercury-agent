@@ -257,6 +257,11 @@ contextBridge.exposeInMainWorld('mercuryDesktop', {
     // Main cannot invoke the primary renderer, so it receives this ack (#85590).
     ackSubmit: (correlationId, result) => ipcRenderer.send('mercury:quick-entry:ack', { correlationId, result }),
     dismiss: () => ipcRenderer.send('mercury:quick-entry:dismiss'),
+    // Quick window only: other apps' windows by name, capture of the one picked,
+    // and dropping a captured image the user removed before sending.
+    listWindows: () => ipcRenderer.invoke('mercury:quick-entry:windows'),
+    captureWindow: choiceId => ipcRenderer.invoke('mercury:quick-entry:capture-window', choiceId),
+    releaseWindow: attachmentId => ipcRenderer.invoke('mercury:quick-entry:release-window', attachmentId),
     // Primary renderer → main → quick window: gateway connection state + the
     // recent-session options the target picker offers. Main caches the latest
     // payload so a freshly spawned quick window starts from truth.
@@ -387,7 +392,7 @@ contextBridge.exposeInMainWorld('mercuryDesktop', {
     get: () => ipcRenderer.invoke('mercury:data-url-read-max:get'),
     set: maxMb => ipcRenderer.invoke('mercury:data-url-read-max:set', maxMb)
   },
-  readFileText: filePath => ipcRenderer.invoke('mercury:readFileText', filePath),
+  readFileText: (filePath, options) => ipcRenderer.invoke('mercury:readFileText', filePath, options),
   readPluginSource: (filePath: string) => ipcRenderer.invoke('mercury:readPluginSource', filePath),
   selectPaths: options => ipcRenderer.invoke('mercury:selectPaths', options),
   selectSavePath: options => ipcRenderer.invoke('mercury:selectSavePath', options),
@@ -629,7 +634,14 @@ contextBridge.exposeInMainWorld('mercuryDesktop', {
     return () => ipcRenderer.removeListener('mercury:close-preview-requested', listener)
   },
   onPreviewNav: callback => {
-    const listener = (_event, command) => callback(command)
+    const listener = (_event, command, requestId?: unknown) => {
+      const claimed = callback(command) === true
+
+      if (typeof requestId === 'number') {
+        ipcRenderer.send('mercury:preview-nav-result', requestId, claimed)
+      }
+    }
+
     ipcRenderer.on('mercury:preview-nav', listener)
 
     return () => ipcRenderer.removeListener('mercury:preview-nav', listener)
