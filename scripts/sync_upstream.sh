@@ -41,4 +41,4 @@ git worktree add -q --detach "$WT" upstream-renamed
 )
 git merge upstream-renamed -m "Merge upstream NousResearch/hermes-agent @ $SHA" || {
   echo "Conflicts: resolve, run scripts/check + tests/mercury_users, then commit."; exit 1; }
-scripts/check || true
+[ -n "${SKIP_CHECK:-}" ] || scripts/check || true

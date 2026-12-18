@@ -1,0 +1,70 @@
+name: Upstream sync
+
+# Weekly: merge NousResearch/hermes-agent into a branch and open a PR. Conflicts open an
+# issue instead. Nothing is pushed to main. Add a SYNC_TOKEN secret (fine-grained PAT with
+# contents, pull-requests and workflows write on this repo) so upstream workflow-file changes
+# can be pushed; without it the default token is used and such pushes are rejected.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository_owner == 'nightstryke'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13"
+      - name: Sync
+        id: sync
+        run: |
+          git config user.name "NightStryke"
+          git config user.email "17477021+nightstryke@users.noreply.github.com"
+          git checkout -q -B main origin/main
+          git branch -f upstream-renamed origin/upstream-renamed
+          git checkout -q -b "sync/upstream-$(date -u +%Y%m%d)"
+          rc=0
+          SKIP_CHECK=1 bash scripts/sync_upstream.sh || rc=$?
+          if [ -n "$(git ls-files -u)" ]; then
+            git merge --abort
+            echo "state=conflict" >> "$GITHUB_OUTPUT"
+          elif [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
+            echo "state=none" >> "$GITHUB_OUTPUT"
+          elif [ "$rc" -ne 0 ]; then
+            echo "sync script failed (exit $rc)"; exit "$rc"
+          else
+            echo "state=ready" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Open PR
+        if: steps.sync.outputs.state == 'ready'
+        run: |
+          branch=$(git branch --show-current)
+          git push origin "$branch" upstream-renamed
+          gh pr create --base main --head "$branch" \
+            --title "Upstream sync: NousResearch/hermes-agent $(date -u +%Y-%m-%d)" \
+            --body "Automated merge of upstream Hermes (renamed). Review, run \`scripts/check\` and the tests on Linux, then merge. \`upstream-renamed\` was already advanced: do not delete it."
+      - name: Report conflict
+        if: steps.sync.outputs.state == 'conflict'
+        run: |
+          gh issue create \
+            --title "Upstream sync has merge conflicts ($(date -u +%Y-%m-%d))" \
+            --body "The weekly sync could not merge cleanly. Run \`bash scripts/sync_upstream.sh\` locally, resolve the conflicts, and push."
