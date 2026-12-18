@@ -10,8 +10,8 @@ unit's ``MainPID`` it is, never by unit name (Nix calls it ``mercury-backend``).
 ``wmic`` (11 24H2 and later) the scan reads the process table through psutil and names the Task
 Scheduler task or Startup-folder entry that starts a backend (``gateway_migrate_backends_windows``).
 
-The report itself never stops, restarts or kills anything, never edits or writes a service file,
-unit, plist or ledger, and opens no network connection: it only runs ``ps``, reads ``/proc`` and
+The inventory (returned alone by ``--json``) never stops, restarts or kills anything, never edits or
+writes a service file, unit, plist or ledger, and opens no network connection. It runs ``ps``, reads ``/proc`` and
 plists, and issues ``systemctl show`` / ``list-unit-files`` / ``launchctl print`` / ``schtasks /Query``
 queries. The spawn
 ledger is deliberately not read, because reading a corrupt ledger quarantines (renames) it.
@@ -45,7 +45,7 @@ _CONTAINER_CGROUP_MARKERS = ("docker", "containerd", "libpod", "kubepods", "/lxc
 _NOT_APPLIED = "Report only: changes no service."
 #: The report's last line when this home has a backend the migration can plan for (never Desktop's own).
 NEXT_STEP = ("To see what moving it to the gateway would do (changes nothing): "
-             "{mercury} gateway migrate --backends --apply --dry-run")
+             "{mercury} gateway migrate --backends")
 
 # Present ownership facts, not migration instructions.
 _OWNERSHIP = {
@@ -401,7 +401,7 @@ def _display_argv(argv: list[str]) -> str:
                       for i, a in enumerate(argv))
 
 
-def format_report(items: list[BackendItem]) -> list[str]:
+def format_report(items: list[BackendItem], *, hint: bool = True) -> list[str]:
     lines = ["Serve/dashboard background services (report only; nothing was changed)", ""]
     if not items:
         return lines + ["  No running or enabled mercury serve / mercury dashboard backend found."]
@@ -423,7 +423,7 @@ def format_report(items: list[BackendItem]) -> list[str]:
             lines.append(f"    home:    {item.mercury_home}{mine}")
         lines.append(f"    report:  {item.not_applied}")
         lines.extend(f"    note:    {n}" for n in item.notes)
-    if any(i.this_home and i.supervisor not in ("desktop-ssh", "desktop-local") for i in items):
+    if hint and any(i.this_home and i.supervisor not in ("desktop-ssh", "desktop-local") for i in items):
         from mercury_cli.gateway_migrate_backends_plan import mercury_command
         from mercury_cli.profiles_run_elsewhere import run_elsewhere_for_home
         from mercury_constants import get_mercury_home
@@ -434,13 +434,27 @@ def format_report(items: list[BackendItem]) -> list[str]:
 
 
 def cmd_backends_report(args) -> None:
-    """``mercury gateway migrate --backends [--dry-run] [--json]``. Exits 0 on valid arguments, even when a scan fails."""
+    """Report the inventory. Text also previews the move (3 if blocked, 6 if unsupported); JSON is inventory only."""
     if getattr(args, "yes", False) or getattr(args, "multiplex", False):
         print("✗ --backends is a read-only report; it cannot be combined with --yes or --multiplex.",
               file=sys.stderr)
         sys.exit(2)
-    items = collect_backends()
     if getattr(args, "json", False):
+        items = collect_backends()
         print(json.dumps({"applied": False, "backends": [asdict(i) for i in items]}, indent=2))
         return
-    print("\n".join(format_report(items)))
+    from types import SimpleNamespace
+    from mercury_cli.gateway_migrate_backends_apply import _refuse_runs_elsewhere, cmd_apply
+    from mercury_cli.gateway_migrate_backends_host import SystemHost
+    from mercury_cli.profiles_run_elsewhere import run_elsewhere_refusal
+    from mercury_constants import get_mercury_home
+
+    host = SystemHost(get_mercury_home())
+    items = host.backends()
+    host.backends = lambda: items  # show the inventory the plan uses
+    print("\n".join(format_report(items, hint=False)), end="\n\n")
+    if (elsewhere := run_elsewhere_refusal(host.home)) is not None:
+        sys.exit(_refuse_runs_elsewhere(elsewhere, args))
+    rc = cmd_apply(host, SimpleNamespace(dry_run=True))
+    if rc:
+        sys.exit(rc)

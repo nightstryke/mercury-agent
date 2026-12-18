@@ -747,7 +747,9 @@ mercury gateway stop                  # Stop the service
 mercury gateway status                # Check status
 journalctl --user -u mercury-gateway -f  # View logs
 
-# Enable lingering (keeps running after logout)
+# Lingering (keeps the user service running after logout):
+# `mercury gateway install` tries `loginctl enable-linger <user>` without sudo first.
+# Run this manually only if non-root lingering was denied or unavailable:
 sudo loginctl enable-linger $USER
 
 # Or install a boot-time system service that still runs as your user
@@ -781,8 +783,8 @@ A system service needs root for every restart — including the automatic gatewa
 For a headless VM you never log into, a **user** service with lingering enabled gives you the same start-at-boot behavior with zero root involvement:
 
 ```bash
-mercury gateway install          # user service
-sudo loginctl enable-linger $USER   # one-time: start at boot, survive logout
+mercury gateway install              # installs user service and tries non-root `loginctl enable-linger`
+sudo loginctl enable-linger $USER   # only if install reports linger was denied / unavailable
 ```
 
 After that, `mercury update` can restart the gateway without any privileges. If you prefer to keep the system service, either run updates with `sudo mercury update`, or grant the service account passwordless sudo for systemctl, e.g. in `sudo visudo -f /etc/sudoers.d/mercury-gateway`:

@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
 // The deprecation banner of `mercury dashboard`: shown on every page until dismissed for the session.
 
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 import { I18nProvider } from "@/i18n";
-import { en } from "@/i18n/en";
-import { DashboardDeprecatedBanner, DASHBOARD_DEPRECATED_TEXT } from "./DashboardDeprecatedBanner";
+import { DashboardDeprecatedBanner } from "./DashboardDeprecatedBanner";
 
 let container: HTMLDivElement;
 let root: Root;
@@ -25,6 +24,7 @@ beforeEach(() => sessionStorage.clear());
 afterEach(async () => {
   await act(async () => root?.unmount());
   container?.remove();
+  vi.unstubAllGlobals();
 });
 
 describe("DashboardDeprecatedBanner", () => {
@@ -33,19 +33,14 @@ describe("DashboardDeprecatedBanner", () => {
     const text = banner()?.textContent ?? "";
     expect(text).toContain("deprecated");
     expect(text).toContain("the gateway's Webapp (`mercury webapp`) and Mercury Desktop replace it");
-    expect(text).toContain("`mercury gateway migrate --backends --apply --dry-run`");
+    expect(text).toContain("`mercury gateway migrate --backends`");
     expect(text).not.toContain("mercury update");
   });
 
-  it("keeps the English string and the fallback in step", () => {
-    expect(en.app.dashboardDeprecatedBanner).toBe(DASHBOARD_DEPRECATED_TEXT);
-  });
-
-  it("never promises that `mercury update` moves anything, in the string or the fallback", () => {
-    for (const text of [en.app.dashboardDeprecatedBanner ?? "", DASHBOARD_DEPRECATED_TEXT]) {
-      expect(text).not.toContain("`mercury update` moves");
-      expect(text).toContain("`mercury gateway migrate --backends --apply --dry-run`");
-    }
+  it("shows the preview command even without a translated banner", async () => {
+    vi.stubGlobal("localStorage", { getItem: () => "de" });
+    await render();
+    expect(banner()?.textContent).toContain("`mercury gateway migrate --backends`");
   });
 
   it("stays dismissed for the browser session", async () => {

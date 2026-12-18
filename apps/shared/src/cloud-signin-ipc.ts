@@ -23,6 +23,7 @@ export interface CloudSignInIpcFacts {
 
 /** Main's answer to a refusable invoke: always one of these, never a bare value. */
 export type MercuryIpcResult<T> =
+  | { mercuryIpc: 'transfer-target-changed' }
   | { facts: CloudSignInIpcFacts; mercuryIpc: 'cloud-signin' }
   | { mercuryIpc: 'not-found'; message: string }
   | { mercuryIpc: 'ok'; value: T }
@@ -79,6 +80,10 @@ export function unwrapCloudSignInIpc<T>(result: MercuryIpcResult<T>): T {
 
   if (result.mercuryIpc === 'not-found') {
     throw new Error(result.message)
+  }
+
+  if (result.mercuryIpc === 'transfer-target-changed') {
+    throw result
   }
 
   const rejection: CloudSignInIpcRejection = {

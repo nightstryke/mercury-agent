@@ -20,6 +20,7 @@ Design invariants:
 
 from __future__ import annotations
 
+import enum
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -30,6 +31,17 @@ from mercury_cli.config_home import MANAGED_REQUIRED_SUBDIRS as _MANAGED_REQUIRE
 from mercury_cli.home_data_layout import PROXY_TOKEN_FILE
 
 PathLike = str | os.PathLike[str]
+
+
+class ProfileState(str, enum.Enum):
+    """On-disk lifecycle state of a Mercury home or named profile directory."""
+
+    LIVE = "live"
+    ABSENT = "absent"
+    SHELL = "shell"
+    RETIRED = "retired"
+    DELETE_INCOMPLETE = "delete_incomplete"
+    RETIRED_SHELL = "retired_shell"
 
 
 @dataclass(frozen=True)
@@ -346,7 +358,24 @@ class HomeLayout:
         """Root-shared ``<root>/profiles`` directory (never nested inside a named profile)."""
         return self.root_home / "profiles"
 
-    # ---- Explicit initialization -------------------------------------------------------------
+    # ---- Explicit state & initialization -----------------------------------------------------
+
+    def profile_state(self) -> ProfileState:
+        """Read-only classification of this home's on-disk lifecycle state (never creates dirs)."""
+        if not self.is_named_profile:
+            return ProfileState.LIVE if self.home.is_dir() else ProfileState.ABSENT
+        deleted = mercury_constants.named_profile_is_deleted(self.home)
+        if not self.home.is_dir():
+            return ProfileState.RETIRED if deleted else ProfileState.ABSENT
+        if not deleted:
+            return (
+                ProfileState.LIVE
+                if mercury_constants.named_profile_has_identity(self.home)
+                else ProfileState.SHELL
+            )
+        if mercury_constants.named_profile_delete_incomplete(self.home):
+            return ProfileState.DELETE_INCOMPLETE
+        return ProfileState.RETIRED_SHELL
 
     def initialize(self, ensured: Optional[set[str]] = None) -> None:
         """Explicitly create and secure the directory skeleton for this home.

@@ -40,6 +40,8 @@
             scheme = dark ? 'dark' : 'light'
           }
           document.documentElement.style.backgroundColor = bg
+          document.documentElement.style.setProperty('--mercury-boot-background', bg)
+          document.documentElement.dataset.mercuryBootPaint = ''
           if (scheme === 'dark' || scheme === 'light') {
             document.documentElement.style.colorScheme = scheme
           }
@@ -48,6 +50,12 @@
         // localStorage unavailable — keep UA defaults.
       }
     </script>
+    <style>
+      /* The base layer paints a light body over the canvas until applyTheme sets the mode. */
+      html[data-mercury-boot-paint]:not([data-mercury-mode]):not([data-mercury-glass]) body {
+        background-color: var(--mercury-boot-background);
+      }
+    </style>
   </head>
   <body>
     <div id="root" class="scrollbar-dt"></div>

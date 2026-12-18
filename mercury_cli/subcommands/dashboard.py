@@ -19,7 +19,7 @@ from typing import Callable
 #: say the same.
 DASHBOARD_DEPRECATION = (
     "`mercury dashboard` is deprecated: the gateway's Webapp (`mercury webapp`) and Mercury Desktop replace it. "
-    "See what a move would do with `mercury gateway migrate --backends --apply --dry-run`.")
+    "See what a move would do with `mercury gateway migrate --backends`.")
 SERVE_DEPRECATION = (
     "`mercury serve` is deprecated as a way to host chats: the gateway is the supported backend for Mercury "
     "Desktop, the Webapp and the mobile apps.")

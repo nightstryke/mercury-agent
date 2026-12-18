@@ -6,6 +6,7 @@ The real routes on a FastAPI app; only the spawned ``mercury import`` is recorde
 import base64
 import io
 import zipfile
+from types import SimpleNamespace
 
 import pytest
 
@@ -15,14 +16,15 @@ def client(tmp_path, monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from mercury_cli.web_routers import ops
+    from mercury_cli.web_routers import import_ops
     from mercury_cli.web_routers import transfer
 
     home = tmp_path / "mercury"
     home.mkdir()
     monkeypatch.setenv("MERCURY_HOME", str(home))
     spawned: list[list[str]] = []
-    monkeypatch.setattr(ops, "_spawn_action", lambda argv, name, **kw: spawned.append(argv) or {"ok": True, "name": name})
+    monkeypatch.setattr(import_ops, "_spawn_mercury_action",
+                        lambda argv, name, **kw: spawned.append(argv) or SimpleNamespace(pid=1))
     app = FastAPI()
     app.include_router(transfer.router)
     return TestClient(app), spawned

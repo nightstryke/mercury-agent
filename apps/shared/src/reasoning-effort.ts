@@ -1,7 +1,16 @@
 /** Mercury' reasoning levels, in ascending order — mirrors the backend's
  *  VALID_REASONING_EFFORTS (mercury_constants.py). `none` is not a level: it's
  *  thinking disabled. */
-export const REASONING_EFFORTS = ['minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'] as const
+export const REASONING_EFFORTS = [
+  'minimal',
+  'low',
+  'medium',
+  'high',
+  'xhigh',
+  'max',
+  'ultra',
+  'persistent'
+] as const
 
 export type ReasoningEffort = (typeof REASONING_EFFORTS)[number]
 
