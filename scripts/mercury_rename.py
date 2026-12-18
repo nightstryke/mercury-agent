@@ -21,7 +21,7 @@ PROTECTED = re.compile(
     r"|hermes\[-_ \]\?\["  # regex source matching the above
     r"|hermesagent\.com|\[Hermes Agent\])"  # bare domain, fork-notice link text
 )
-TOKEN = re.compile(PROTECTED.pattern + r"|(hermes)", re.I)
+TOKEN = re.compile(PROTECTED.pattern + r"|(hermes)", re.IGNORECASE)
 CASES = {"hermes": "mercury", "Hermes": "Mercury", "HERMES": "MERCURY"}
 
 README_NOTICE = (
@@ -69,12 +69,12 @@ def rewrite_contents(path, dry):
 def post(root, dry):
     readme = os.path.join(root, "README.md")
     if os.path.exists(readme):
-        t = open(readme, encoding="utf-8").read()
+        t = open(readme, encoding="utf-8-sig").read()
         if "based on [Hermes Agent]" not in t and not dry:
             open(readme, "w", encoding="utf-8", newline="").write(README_NOTICE + t)
     lic = os.path.join(root, "LICENSE")
     if os.path.exists(lic):
-        t = open(lic, encoding="utf-8").read()
+        t = open(lic, encoding="utf-8-sig").read()
         if "NightStryke" not in t and not dry:
             head, sep, rest = t.partition("Nous Research\n")
             if sep:
