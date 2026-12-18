@@ -25,7 +25,7 @@ TOKEN = re.compile(PROTECTED.pattern + r"|(hermes)", re.I)
 CASES = {"hermes": "mercury", "Hermes": "Mercury", "HERMES": "MERCURY"}
 
 README_NOTICE = (
-    "> **Mercury Agent** is a fork of [Hermes Agent](https://github.com/NousResearch/hermes-agent) "
+    "> **Mercury Agent** was created by **NightStryke**, based on [Hermes Agent](https://github.com/NousResearch/hermes-agent) "
     "by Nous Research (MIT).\n"
     "> It adds **multi-user support**: several people share one install, each with an isolated agent home\n"
     "> (memory, sessions, skills, personality) while model settings and provider keys stay shared.\n"
@@ -33,7 +33,7 @@ README_NOTICE = (
     "> and `mercury users --help`. Links below that still point at Nous Research's sites (docs, installer, Portal)\n"
     "> describe the upstream project and have not been re-hosted for Mercury.\n\n"
 )
-LICENSE_LINE = "Copyright (c) 2026 Mercury Agent contributors (multi-user support and modifications)\n"
+LICENSE_LINE = "Copyright (c) 2026 NightStryke (Mercury Agent: multi-user support and modifications)\n"
 SKIP_DIRS = {".git", "node_modules", ".venv"}
 SELF = os.path.basename(__file__)
 SKIP_FILES = {"LICENSE", SELF}
@@ -70,12 +70,12 @@ def post(root, dry):
     readme = os.path.join(root, "README.md")
     if os.path.exists(readme):
         t = open(readme, encoding="utf-8").read()
-        if "is a fork of [Hermes Agent]" not in t and not dry:
+        if "based on [Hermes Agent]" not in t and not dry:
             open(readme, "w", encoding="utf-8", newline="").write(README_NOTICE + t)
     lic = os.path.join(root, "LICENSE")
     if os.path.exists(lic):
         t = open(lic, encoding="utf-8").read()
-        if "Mercury Agent contributors" not in t and not dry:
+        if "NightStryke" not in t and not dry:
             head, sep, rest = t.partition("Nous Research\n")
             if sep:
                 open(lic, "w", encoding="utf-8", newline="").write(head + sep + LICENSE_LINE + rest)

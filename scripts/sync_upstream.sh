@@ -11,7 +11,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 REF="${1:-upstream/main}"
-IMPORT=99497562   # "Import ... upstream snapshot" (cb129807)
+IMPORT=$(git log --reverse --grep="^Import .* upstream snapshot" --format=%H main | head -1)  # cb129807
 RENAME=scripts/mercury_rename.py
 [ -z "$(git status --porcelain)" ] || { echo "dirty tree"; exit 1; }
 git remote get-url upstream >/dev/null 2>&1 || git remote add upstream https://github.com/NousResearch/hermes-agent.git

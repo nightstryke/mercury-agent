@@ -1,4 +1,4 @@
-> **Mercury Agent** is a fork of [Hermes Agent](https://github.com/NousResearch/hermes-agent) by Nous Research (MIT).
+> **Mercury Agent** was created by **NightStryke**, based on [Hermes Agent](https://github.com/NousResearch/hermes-agent) by Nous Research (MIT).
 > It adds **multi-user support**: several people share one install, each with an isolated agent home
 > (memory, sessions, skills, personality) while model settings and provider keys stay shared.
 > See [`apps/docs/content/en/user-guide/features/multi-user.md`](apps/docs/content/en/user-guide/features/multi-user.md)
