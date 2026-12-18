@@ -265,7 +265,7 @@ configuration, and launcher must belong to that user.
 
 4. Run `mercury doctor` from that account. Use the installed wrapper, not a
    hardcoded `venv/bin/mercury` path.
-5. For a Linux user service that must survive logout, enable lingering as an administrator:
+5. For a Linux user service that must survive logout, `mercury gateway install` tries non-root `loginctl enable-linger` automatically first. If your system denies non-root lingering, enable it once as an administrator:
 
    ```bash
    sudo loginctl enable-linger SERVICE_USER

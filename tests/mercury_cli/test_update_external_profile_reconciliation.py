@@ -67,7 +67,7 @@ def external_profile_host(tmp_path, monkeypatch):
     monkeypatch.setattr("mercury_cli.update_cmd._finish_dashboard_update_cleanup", lambda *a, **k: None)
     # The live post-update dashboard pass restarts a managed mercury-dashboard unit.
     monkeypatch.setattr("mercury_cli.update_cmd_maint._refresh_dashboard_after_update", lambda **k: set())
-    monkeypatch.setattr("mercury_cli.gateway_migrate.maybe_auto_migrate_after_update", lambda: None)
+    monkeypatch.setattr("mercury_cli.gateway_migrate.maybe_auto_migrate_after_update", lambda **_: None)
     return SimpleNamespace(other_checkout=other_checkout)
 
 

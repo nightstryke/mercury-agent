@@ -26,6 +26,7 @@ const SHARED_KEYS: ReadonlySet<string> = new Set([
   'mercury-desktop-user-themes-v1',
   'mercury.desktop.backdrop.v1',
   'mercury.desktop.chat-text-scale.v1',
+  'mercury.desktop.edgeHoverReveal.v1',
   'mercury.desktop.interfaceMode.v1',
   'mercury.desktop.portalAccent.v1',
   'mercury.desktop.portalArtwork.v1',
@@ -66,6 +67,7 @@ const SHARED_KEYS: ReadonlySet<string> = new Set([
   // Shell, panes and behaviour.
   'mercury.desktop.alwaysExternalLinks.v1',
   'mercury.desktop.capabilities.catalogCardView',
+  'mercury.desktop.composerAutopredict.v1',
   'mercury.desktop.composerPopout.enabled',
   'mercury.desktop.composerPopout.gesturesEnabled',
   'mercury.desktop.files.showIgnored',
@@ -87,6 +89,7 @@ const SHARED_KEYS: ReadonlySet<string> = new Set([
   // Sound and media.
   'mercury.desktop.autoSpeakReplies',
   'mercury.desktop.completionSoundVariantId',
+  'mercury.desktop.completionSoundVolume',
   'mercury.desktop.hapticsMuted',
   'mercury.desktop.videoPlaybackSpeed',
   // Model picker.

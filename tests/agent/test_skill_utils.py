@@ -282,6 +282,39 @@ class TestDisabledSkillsJsonArrayString:
         assert get_disabled_skill_names() == {"skill-a", "skill-b"}
 
 
+@pytest.mark.parametrize("platform_value, expected", [
+    ("{telegram: [skill-b]}", {"skill-a", "skill-b"}),
+    ("[skill-b]", {"skill-a"}),
+    ("skill-b", {"skill-a"}),
+])
+def test_managed_scope_disabled_skills_apply_when_the_profile_sets_none(tmp_path, monkeypatch, platform_value, expected):
+    """A skill the managed config disables stays disabled in the skill index, as load_config()
+    and the skill_view gate report it, while the profile's own config.yaml sets no skills."""
+    from mercury_cli import managed_scope
+    from mercury_cli.config import load_config
+    from tools.skills_tool import _is_skill_disabled
+
+    managed = tmp_path / "managed"
+    managed.mkdir()
+    (managed / "config.yaml").write_text(
+        f"skills:\n  disabled: [skill-a]\n  platform_disabled: {platform_value}\n", encoding="utf-8")
+    mercury_home = tmp_path / ".mercury"
+    mercury_home.mkdir()
+    (mercury_home / "config.yaml").write_text("skills: {}\n", encoding="utf-8")
+    monkeypatch.setenv("MERCURY_MANAGED_DIR", str(managed))
+    monkeypatch.setenv("MERCURY_HOME", str(mercury_home))
+    managed_scope.invalidate_managed_cache()
+    try:
+        assert load_config()["skills"]["disabled"] == ["skill-a"]
+        assert _is_skill_disabled("skill-a")
+        assert get_disabled_skill_names() == {"skill-a"}
+        monkeypatch.setenv("MERCURY_PLATFORM", "telegram")
+        assert get_disabled_skill_names() == expected
+        assert get_disabled_skill_names("telegram") == expected
+    finally:
+        managed_scope.invalidate_managed_cache()
+
+
 
 def test_skill_config_home_vars_use_subprocess_home(tmp_path, monkeypatch):
     """``~`` / ``$HOME`` / ``${HOME}`` defaults resolve against the HOME tools receive, not the

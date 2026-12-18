@@ -21,6 +21,7 @@ from typing import Any
 
 from mercury_constants import get_mercury_home
 from mercury_cli._startup_fast import project_root_str
+from mercury_cli._subprocess_compat import pid_exists_stdlib
 from mercury_platform.resolver.git import inspect_git
 from terminal_backends.local import mercury_subprocess_env
 
@@ -107,13 +108,7 @@ def _call_logged(cb: Callable[[dict], None], frame: dict, failure: str) -> None:
 
 
 def _pid_alive(pid: int) -> bool:
-    if pid <= 0:
-        return False
-    try:
-        os.kill(pid, 0)
-        return True
-    except Exception as exc:
-        return isinstance(exc, PermissionError)
+    return pid > 0 and pid_exists_stdlib(pid)
 
 
 def _signal_pid(pid: int, sig: int, label: str) -> bool:

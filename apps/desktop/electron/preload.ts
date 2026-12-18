@@ -60,6 +60,7 @@ contextBridge.exposeInMainWorld('mercuryDesktop', {
   getConnectionFor: payload => ipcRenderer.invoke('mercury:connection:for', payload).then(unwrapCloudSignInIpc),
   getProfileRoutes: (profiles, connectionId) =>
     ipcRenderer.invoke('mercury:plugin-profile-routes', profiles, connectionId),
+  relayOwnerId: () => ipcRenderer.invoke('mercury:relay-owner-id'),
   revalidateConnection: (opts?: { connectionId?: null | string; force?: boolean; primary?: boolean }) =>
     ipcRenderer.invoke('mercury:connection:revalidate', opts),
   getGatewayWsUrl: (profile, options) =>
@@ -299,6 +300,7 @@ contextBridge.exposeInMainWorld('mercuryDesktop', {
   },
   getBootProgress: () => ipcRenderer.invoke('mercury:boot-progress:get'),
   getConnectionConfig: profile => ipcRenderer.invoke('mercury:connection-config:get', profile),
+  transferSource: profile => ipcRenderer.invoke('mercury:transfer-source', profile),
   saveConnectionConfig: payload => ipcRenderer.invoke('mercury:connection-config:save', payload),
   applyConnectionConfig: payload => ipcRenderer.invoke('mercury:connection-config:apply', payload),
   testConnectionConfig: payload => ipcRenderer.invoke('mercury:connection-config:test', payload),
@@ -474,6 +476,13 @@ contextBridge.exposeInMainWorld('mercuryDesktop', {
 
     return () => ipcRenderer.removeListener('mercury:f12-shortcut', listener)
   },
+  setArchiveUndoShortcutActive: active => ipcRenderer.send('mercury:archiveUndoShortcutActive', Boolean(active)),
+  onUndoShortcut: callback => {
+    const listener = (_event: Electron.IpcRendererEvent, source?: 'menu') => callback(source)
+    ipcRenderer.on('mercury:undo-shortcut', listener)
+
+    return () => ipcRenderer.removeListener('mercury:undo-shortcut', listener)
+  },
   setPreviewShortcutActive: active => ipcRenderer.send('mercury:previewShortcutActive', Boolean(active)),
   setPreviewGuestHidden: (webContentsId, hidden) =>
     ipcRenderer.send('mercury:preview-guest-hidden', { webContentsId, hidden: Boolean(hidden) }),
@@ -533,6 +542,7 @@ contextBridge.exposeInMainWorld('mercuryDesktop', {
     }
   },
   revealLogs: () => ipcRenderer.invoke('mercury:logs:reveal'),
+  takeCrashRecoveryNotices: () => ipcRenderer.invoke('mercury:crash-notice:take'),
   getRecentLogs: () => ipcRenderer.invoke('mercury:logs:recent'),
   // Fire-and-forget: persists a renderer error-boundary catch (with component
   // stack) to desktop.log so crashes survive the window (#79428).
@@ -616,7 +626,8 @@ contextBridge.exposeInMainWorld('mercuryDesktop', {
     state: () => ipcRenderer.invoke('mercury:user-device:state'),
     setMode: (agent, mode) => ipcRenderer.invoke('mercury:user-device:set-mode', agent, mode),
     forgetAgent: (agent, renamedTo) => ipcRenderer.invoke('mercury:user-device:forget-agent', agent, renamedTo),
-    authorize: (params, agent) => ipcRenderer.invoke('mercury:user-device:authorize', params, agent),
+    authorize: (params, agent, consented) =>
+      ipcRenderer.invoke('mercury:user-device:authorize', params, agent, consented === true),
     exec: (params, agent) => ipcRenderer.invoke('mercury:user-device:exec', params, agent),
     cancel: (params, agent) => ipcRenderer.invoke('mercury:user-device:cancel', params, agent),
     release: (params, agent) => ipcRenderer.invoke('mercury:user-device:release', params, agent),

@@ -58,9 +58,12 @@ export const userMessagesEn = {
         'This chat has child sessions (such as subagent runs) that deleting it would remove too, so it was not deleted.',
       notConnected:
         'Mercury is not connected right now, so that was not sent. It reconnects automatically; wait a moment and try again, or type /logs if this persists.',
-      /** `{0}` = timeout in seconds. */
-      timedOut: (secs: string) =>
-        `Mercury did not answer within ${secs}s. Try again; if it keeps happening, type /logs and report the last lines.`,
+      noReply:
+        'Mercury is taking too long to answer; it may be busy. Wait a moment and try again; if it keeps happening, type /logs and report the last lines.',
+      disconnected: 'Lost the connection to Mercury. It reconnects automatically; wait a moment and try again.',
+      connectionChanged: 'Mercury reconnected while this was in progress. Try again.',
+      unreachable: 'Mercury is not reachable. If it does not come back, quit and run `mercury doctor`.',
+      restarting: 'Mercury is restarting. Wait a moment and try again.',
       /** `{0}` = slash command name without the slash. */
       slashTimedOut: (command: string) =>
         `/${command} did not finish: the command helper timed out. Try again; if it keeps happening, type /logs and report the last lines.`,
